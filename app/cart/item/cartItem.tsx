@@ -1,0 +1,64 @@
+import { CartItemType } from '@/app/store/cartSlice';
+import React, { useState } from 'react';
+import {Trash2 } from 'lucide-react'
+import { useSelector } from 'react-redux';
+
+const CartItem = ({ 
+  item, 
+  handleQuantityChange, 
+  handleRemoveFromCart 
+}: {
+  item: CartItemType;
+  handleQuantityChange: (productId: string, quantity: number) => void;
+  handleRemoveFromCart: (productId: string) => void;
+}) => {
+
+
+ const [quantity, setQuantity] = useState(item.quantity??0);
+
+
+ const onQuantityUpdated = (productId:string, quantity: number) => {
+   setQuantity(quantity);
+   handleQuantityChange(productId,quantity);
+  }
+
+  return (
+    <div className="flex items-center justify-between border-b pb-4">
+      <div className="flex items-center space-x-4">
+        <img
+          src={item.product.image || '/placeholder.svg'}
+          alt={item.product.name}
+          className="w-20 h-20 object-cover rounded"
+        />
+        <div>
+          <h2 className="text-lg font-semibold">{item.product.name}</h2>
+          <p className="text-gray-600">${item.product.price}</p>
+        </div>
+      </div>
+      <div className="flex items-center space-x-4">
+                    <input
+                      type="number"
+                      min="1"
+                      value={quantity}
+                      onChange={(e) => {
+                        console.log(item.product);
+                        console.log(item.product.id);
+                        onQuantityUpdated(item.product.id, parseInt(e.target.value))
+                      }}
+                      className="border rounded px-2 py-1 w-16 text-center"
+                    />
+                    <button
+                      onClick={()=>{
+                        console.log(item.product);
+                        handleRemoveFromCart(item.product.id);
+                      }}
+                      className="text-red-500 hover:text-red-700">
+                      <Trash2 size={20} />
+                    </button>
+     </div>
+                
+    </div>
+  );
+};
+
+export default CartItem;
