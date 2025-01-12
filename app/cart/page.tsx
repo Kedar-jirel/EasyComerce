@@ -59,7 +59,8 @@ export default function Cart() {
         <h1 className="text-3xl font-bold mb-8">Your Cart</h1>
       <div className=" mb-8">
         {[...Array(8)].map((_, index) => (
-       <div key={index} className="flex items-center justify-between border-b pb-4">
+       <div key={index} 
+       className="flex items-center justify-between border-b pb-4 rounded-[6px]">
        <div className="flex items-center space-x-4">
          <Shimmer className="w-20 h-20 rounded" /> {/* Shimmer for image */}
          <div className="space-y-2 w-40">
@@ -111,7 +112,7 @@ export default function Cart() {
             <div className="mt-8"> 
               <p className="text-xl font-semibold">Total: ${totalPrice.toFixed(2)}</p>
               <Link href="/checkout">
-                <Button className="mt-4 w-48 bg-blue-600 hover:bg-blue-700 text-white">
+                <Button className="mt-4 w-48 bg-blue-600 hover:bg-blue-700 text-white rounded-[6px]">
                   Proceed to Checkout
                 </Button>
               </Link>

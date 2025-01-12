@@ -100,6 +100,7 @@ export default function Checkout() {
                     type="text"
                     id="fullName"
                     name="fullName"
+                    className='rounded-[4px]'
                     value={shippingInfo.fullName}
                     onChange={handleInputChange}
                     required
@@ -111,6 +112,7 @@ export default function Checkout() {
                     type="text"
                     id="address"
                     name="address"
+                    className='rounded-[4px]'
                     value={shippingInfo.address}
                     onChange={handleInputChange}
                     required
@@ -122,6 +124,7 @@ export default function Checkout() {
                     type="text"
                     id="city"
                     name="city"
+                    className='rounded-[4px]'
                     value={shippingInfo.city}
                     onChange={handleInputChange}
                     required
@@ -133,6 +136,7 @@ export default function Checkout() {
                     type="text"
                     id="country"
                     name="country"
+                    className='rounded-[4px]'
                     value={shippingInfo.country}
                     onChange={handleInputChange}
                     required
@@ -144,6 +148,7 @@ export default function Checkout() {
                     type="text"
                     id="postalCode"
                     name="postalCode"
+                    className='rounded-[4px]'
                     value={shippingInfo.postalCode}
                     onChange={handleInputChange}
                     required
@@ -165,7 +170,8 @@ export default function Checkout() {
         ) :cart.cart?.items.map((item) => (
                   <div key={item.product.id} className="flex justify-between">
                     <span>{item.product.name} x {item.quantity}</span>
-                    <span>${(item.product.price * item.quantity).toFixed(2)}</span>
+                    <span>${(item.product.price * item.quantity).toFixed(2)}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -203,7 +209,7 @@ export default function Checkout() {
                   <StripePaymentForm amount={total} onSuccess={handlePaymentSuccess} />
                 </Elements>
               ) : (
-                <Button className="w-full" onClick={handleSubmit}>Place Order (Cash on Delivery)</Button>
+                <Button className="mt-4  bg-blue-600 hover:bg-blue-700 text-white rounded-[6px] px-10" onClick={handleSubmit}>Place Order (Cash on Delivery)</Button>
               )}
             </CardFooter>
           </Card>

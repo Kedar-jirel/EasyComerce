@@ -16,6 +16,7 @@ import { fetchRatings } from '../../store/ratingsSlice'
 import { Button } from "@/components/ui/button"
 import { useAuth } from '../../context/AuthContext'
 import { addItemToCart } from '@/app/store/cartSlice'
+import ProductDetailsShimmer from '@/app/components/ProductDetailsShimmer'
 
 export default function ProductDetails() {
   const params = useParams()
@@ -38,7 +39,7 @@ export default function ProductDetails() {
   }, [dispatch, productId])
 
   if (status === 'loading') {
-    return <div>Loading...</div>
+    return <ProductDetailsShimmer />
   }
 
   if (status === 'failed') {
@@ -84,14 +85,14 @@ export default function ProductDetails() {
 
   return (
     <div className="min-h-screen flex flex-col" key={productId}>
-      <main className="flex-grow container mx-auto px-20 py-8">
+      <main className="flex-grow container mx-auto px-4 py-8">
         <Link href="/" className="flex items-center text-blue-600 hover:text-blue-800 mb-4">
           <ArrowLeft size={20} className="mr-2" />
           Back to products
         </Link>
         <div className="grid md:grid-cols-2 gap-8 mb-8">
           <div>
-            <Image src={product.image} alt={product.name} width={400} height={400} className="w-full h-auto rounded-lg shadow-lg mb-4" />
+            <Image src={product.image} alt={product.name} width={400} height={400} className="w-full h-auto rounded-[6px] shadow-lg mb-4" />
             <YouTubePlayer videoId={product.videoId} />
           </div>
           <div>
@@ -119,7 +120,7 @@ export default function ProductDetails() {
             </div>
             <Button 
               onClick={handleAddToCart}
-              className={`w-48 bg-blue-600 hover:bg-blue-700 text-white ${product.stock === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={`w-48 bg-blue-600 hover:bg-blue-700 text-white  rounded-[6px] ${product.stock === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
               disabled={product.stock === 0}
             >
               {product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
@@ -143,3 +144,4 @@ export default function ProductDetails() {
     </div>
   )
 }
+

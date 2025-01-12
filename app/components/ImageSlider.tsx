@@ -89,11 +89,11 @@ export default function ImageSlider({ category }:ImageSliderProps) {
       {sliders.map((image, index) => (
         <div
           key={index}
-          className={`absolute top-0 left-0 w-full h-full transition-opacity duration-500 ease-in-out ${
+          className={`absolute top-0 left-0 w-full h-full transition-opacity duration-500 ease-in-out  ${
             index === currentIndex ? 'opacity-100' : 'opacity-0'
           }`}
         >
-          <Image src={image.imageUrl} alt={`Slide ${index + 1}`} layout="fill" objectFit="cover" />
+          <Image src={image.imageUrl} alt={`Slide ${index + 1}`} layout="fill" objectFit="cover" className='rounded-[6px]' />
         </div>
       ))}
       <button

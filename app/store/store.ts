@@ -8,6 +8,8 @@ import forYouProductsReducer from './forYouProductsSlice'
 import trendingProductsReducer from './trendingProductsSlice'
 import similarProductsReducer from './similarProductsSlice'
 import cartReducer from './cartSlice'
+import bannerReducer from './bannerSlice'
+
 
 
 // Load cart state from localStorage
@@ -44,6 +46,8 @@ export const store = configureStore({
     forYouProducts: forYouProductsReducer,
     trendingProducts: trendingProductsReducer,
     similarProducts: similarProductsReducer,
+    banner: bannerReducer,
+
   },
   preloadedState: {
     cart: loadState(),

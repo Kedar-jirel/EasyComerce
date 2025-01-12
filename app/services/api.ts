@@ -1,6 +1,8 @@
 import axios from 'axios';
 import { Cart } from '../store/cartSlice';
 import { Product } from '../store/productsSlice';
+import { Banner } from '../store/bannerSlice';
+
 
 const API_URL = 'http://localhost:3001/api';
 
@@ -119,6 +121,12 @@ export const getSimilarProducts = async (category: string): Promise<Product[]> =
   const response = await api.get(`/products?category=${category}`);
   const {status, message, data} = response.data;
   return data;
+};
+
+
+export const getBannerByCategory = async (category: string): Promise<Banner> => {
+  const response = await api.get(`/banners?category=${category}`);
+  return response.data;
 };
 
 

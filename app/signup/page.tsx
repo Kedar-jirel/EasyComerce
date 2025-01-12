@@ -72,18 +72,18 @@ export default function Signup() {
           <div className="mb-8">
             <div className="flex items-center gap-2 mb-6">
               <Image
-                src="/placeholder.svg?height=32&width=32&text=Logo"
+                src="/logo.png?height=32&width=32&text=Logo"
                 alt="Brickshare logo"
                 width={32}
                 height={32}
               />
-              <span className="text-xl font-semibold">Brickshare</span>
+              <span className="text-xl font-semibold">EazyCommerce</span>
             </div>
             <h1 className="text-2xl font-bold mb-2">
-              Create your <span className="text-blue-600">Brickshare</span> account
+              Create your <span className="text-orange-600">EazyCommerce</span> account
             </h1>
             <p className="text-gray-600">
-              Join our community of real estate investors
+            Discover Deals, Embrace Convenience, Shop Smarter!
             </p>
           </div>
 
@@ -97,7 +97,7 @@ export default function Signup() {
                   placeholder="Full Name"
                   value={formData.username}
                   onChange={handleChange}
-                  className="pl-10"
+                  className="pl-10 rounded-[4px]"
                   required
                 />
               </div>
@@ -110,7 +110,7 @@ export default function Signup() {
                   placeholder="Email"
                   value={formData.email}
                   onChange={handleChange}
-                  className="pl-10"
+                  className="pl-10 rounded-[4px]"
                   required
                 />
               </div>
@@ -123,7 +123,7 @@ export default function Signup() {
                   placeholder="Password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="pl-10"
+                  className="pl-10 rounded-[4px]"
                   required
                 />
               </div>
@@ -136,7 +136,7 @@ export default function Signup() {
                   placeholder="Confirm Password"
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  className="pl-10"
+                  className="pl-10 rounded-[4px]"
                   required
                 />
               </div>
@@ -161,7 +161,7 @@ export default function Signup() {
 
             {error && <p className="text-red-500 text-sm">{error}</p>}
 
-            <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700">
+            <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-[6px]">
               Create Account
             </Button>
 
@@ -192,7 +192,7 @@ export default function Signup() {
               <Button
                 type="button"
                 variant="outline"
-                className="w-full"
+                className="w-full rounded-[6px]"
                 onClick={() => alert('Facebook signup not implemented')}
               >
                 <Facebook className="h-5 w-5 text-blue-600" />
@@ -200,7 +200,7 @@ export default function Signup() {
               <Button
                 type="button"
                 variant="outline"
-                className="w-full"
+                className="w-full rounded-[6px]"
                 onClick={() => alert('LinkedIn signup not implemented')}
               >
                 <Linkedin className="h-5 w-5 text-blue-600" />
@@ -208,7 +208,7 @@ export default function Signup() {
               <Button
                 type="button"
                 variant="outline"
-                className="w-full"
+                className="w-full rounded-[6px]"
                 onClick={() => alert('Google signup not implemented')}
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24">

@@ -68,18 +68,18 @@ export default function Login() {
           <div className="mb-8">
             <div className="flex items-center gap-2 mb-6">
               <Image
-                src="/placeholder.svg?height=32&width=32&text=Logo"
+                src="/logo.png?height=32&width=32&text=Logo"
                 alt="Brickshare logo"
                 width={32}
                 height={32}
               />
-              <span className="text-xl font-semibold">Brickshare</span>
+              <span className="text-xl font-semibold">EazyCommerce</span>
             </div>
             <h1 className="text-2xl font-bold mb-2">
-              Welcome to <span className="text-blue-600">Brickshare</span>
+              Welcome to <span className="text-orange-600">EazyCommerce</span>
             </h1>
             <p className="text-gray-600">
-              We make it easy for everyone to invest in real estate
+            Your Companion for Hassle-Free Shopping.
             </p>
           </div>
 
@@ -92,7 +92,7 @@ export default function Login() {
                   placeholder="Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 rounded-[4px]"
                   required
                 />
               </div>
@@ -104,7 +104,7 @@ export default function Login() {
                   placeholder="Password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 rounded-[4px]"
                   required
                 />
               </div>
@@ -134,7 +134,7 @@ export default function Login() {
 
             {error && <p className="text-red-500 text-sm">{error}</p>}
 
-            <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700">
+            <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-[6px]">
               Login
             </Button>
 
@@ -162,7 +162,7 @@ export default function Login() {
               <Button
                 type="button"
                 variant="outline"
-                className="w-full"
+                className="w-full rounded-[6px]"
                 onClick={() => alert('Facebook login not implemented')}
               >
                 <Facebook className="h-5 w-5 text-blue-600" />
@@ -170,7 +170,7 @@ export default function Login() {
               <Button
                 type="button"
                 variant="outline"
-                className="w-full"
+                className="w-full rounded-[6px]"
                 onClick={() => alert('LinkedIn login not implemented')}
               >
                 <Linkedin className="h-5 w-5 text-blue-600" />
@@ -178,7 +178,7 @@ export default function Login() {
               <Button
                 type="button"
                 variant="outline"
-                className="w-full"
+                className="w-full rounded-[6px]"
                 onClick={() => alert('Google login not implemented')}
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24">

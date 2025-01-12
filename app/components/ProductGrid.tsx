@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '../store/store'
 import { fetchProducts } from '../store/productsSlice'
 import Shimmer from './Shimmer'
+import { fetchBannerByCategory } from '../../app/store/bannerSlice'
 
 interface ProductGridProps {
   category: string;
@@ -18,10 +19,14 @@ export default function ProductGrid({ category }: ProductGridProps) {
   const status = useSelector((state: RootState) => state.products.status)
   const error = useSelector((state: RootState) => state.products.error)
   const searchQuery = useSelector((state: RootState) => state.search.query)
+  const banner = useSelector((state: RootState) => state.banner.data)
+  const bannerStatus = useSelector((state: RootState) => state.banner.status)
+
 
   useEffect(() => {
-      dispatch(fetchProducts())
-  }, [category])
+    dispatch(fetchProducts())
+    dispatch(fetchBannerByCategory(category))
+  }, [dispatch, category])
 
   var filteredProducts ;
   if (!products || products.length === 0) {
@@ -34,31 +39,41 @@ export default function ProductGrid({ category }: ProductGridProps) {
     );
   }
 
-  const getBannerContent = () => {
-    switch (category) {
-      case 'Electronics':
-        return {
-          title: 'Tech Deals!',
-          description: 'Get up to 30% off on the latest gadgets',
-          buttonText: 'Shop Electronics',
-          image: '/placeholder.svg?height=200&width=200&text=Electronics+Offer'
-        }
-      case 'Fashion':
-        return {
-          title: 'Fashion Sale!',
-          description: 'New arrivals - 20% off for a limited time',
-          buttonText: 'Shop Fashion',
-          image: '/placeholder.svg?height=200&width=200&text=Fashion+Sale'
-        }
-      default:
-        return {
-          title: 'Special Offer!',
-          description: 'Get 20% off on your first purchase',
-          buttonText: 'Shop Now',
-          image: '/placeholder.svg?height=200&width=200&text=Special+Offer'
-        }
+ const getBannerContent = () => {
+    if (bannerStatus === 'loading') {
+      return (
+        <div className="w-full bg-gray-200 h-48 animate-pulse rounded-lg"></div>
+      )
     }
+
+    if (bannerStatus === 'failed' || !banner) {
+      return null
+    }
+
+    return (
+      <div className="w-full bg-gradient-to-r from-green-600 to-orange-500 overflow-hidden shadow-lg rounded-[6px]">
+        <div className="flex items-center justify-between p-6">
+          <div className="text-white">
+            <h3 className="text-2xl font-bold mb-2">{banner.title}</h3>
+            <p className="text-lg mb-4">{banner.description}</p>
+            <button className="bg-white text-sky-500 px-6 py-2 rounded-full font-semibold hover:bg-sky-100 transition-colors rounded-[6px]">
+              {banner.buttonText}
+            </button>
+          </div>
+          <div className="hidden md:block">
+            <Image 
+              src={banner.image}
+              alt={banner.title}
+              width={200} 
+              height={200}
+              className="rounded-[6px]"
+            />
+          </div>
+        </div>
+      </div>
+    )
   }
+
 
   const bannerContent = getBannerContent()
 
@@ -66,7 +81,7 @@ export default function ProductGrid({ category }: ProductGridProps) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
         {[...Array(8)].map((_, index) => (
-          <div key={index} className="border rounded-lg p-4">
+          <div key={index} className="border rounded-[6px] p-4">
             <Shimmer className="w-full aspect-square mb-4 rounded-lg" />
             <Shimmer className="w-3/4 h-6 mb-2" />
             <Shimmer className="w-1/2 h-4 mb-2" />
@@ -93,14 +108,14 @@ export default function ProductGrid({ category }: ProductGridProps) {
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
             {filteredProducts != null &&  filteredProducts.map((product) => (
-              <Link href={`/product/${product.id}`} key={product.id} className="border rounded-lg p-4 hover:shadow-lg transition-shadow">
-                <div className="relative aspect-square mb-4">
+              <Link href={`/product/${product.id}`} key={product.id} className="border rounded-[6px] p-4 hover:shadow-lg transition-shadow">
+                <div className="relative aspect-square mb-4 rounded-[6px]">
                   <Image 
                     src={product.image}
                     alt={product.name} 
                     layout="fill" 
                     objectFit="cover" 
-                    className="rounded-lg"
+                    className="rounded-[6px]"
                   />
                 </div>
                 <h3 className="text-lg font-semibold mb-2">{product.name}</h3>
@@ -112,26 +127,8 @@ export default function ProductGrid({ category }: ProductGridProps) {
               </Link>
             ))}
           </div>
-          <div className="w-full bg-gradient-to-r from-sky-500 to-orange-500 rounded-lg overflow-hidden shadow-lg">
-            <div className="flex items-center justify-between p-6">
-              <div className="text-white">
-                <h3 className="text-2xl font-bold mb-2">{bannerContent.title}</h3>
-                <p className="text-lg mb-4">{bannerContent.description}</p>
-                <button className="bg-white text-sky-500 px-6 py-2 rounded-full font-semibold hover:bg-sky-100 transition-colors">
-                  {bannerContent.buttonText}
-                </button>
-              </div>
-              <div className="hidden md:block">
-                <Image 
-                  src={bannerContent.image}
-                  alt={bannerContent.title}
-                  width={200} 
-                  height={200}
-                  className="rounded-lg"
-                />
-              </div>
-            </div>
-          </div>
+          {getBannerContent()}
+
         </>
       )}
     </div>

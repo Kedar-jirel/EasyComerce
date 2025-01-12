@@ -51,11 +51,11 @@ export default function ForYouProducts({ category }: ForYouProductsProps) {
 
   if (status === 'loading') {
     return (
-      <div className="relative mb-8">
+      <div className="relative mb-8 ">
         <h2 className="text-2xl font-bold mb-4">Latest Trending in {category}</h2>
         <div className="flex space-x-4 overflow-x-auto pb-4">
           {[...Array(8)].map((_, index) => (
-            <div key={index} className="flex-none w-48 border rounded-lg p-4">
+            <div key={index} className="flex-none w-48 border rounded-lg p-4 rounded-[6px]">
               <Shimmer className="w-full aspect-square mb-2 rounded-lg" />
               <Shimmer className="w-3/4 h-4 mb-1" />
               <Shimmer className="w-1/2 h-4 mb-1" />
@@ -94,14 +94,14 @@ export default function ForYouProducts({ category }: ForYouProductsProps) {
          >
            {filteredProducts.map((product) => (
              <Link href={`/product/${product.id}`} key={product.id} className="flex-none w-48">
-               <div className="border rounded-lg p-4 hover:shadow-lg transition-shadow">
-                 <div className="relative aspect-square mb-2">
+               <div className="border rounded-lg p-4 hover:shadow-lg transition-shadow rounded-[6px]">
+                 <div className="relative aspect-square mb-2 rounded-[6px]">
                    <Image 
                      src={product.image} 
                      alt={product.name} 
                      layout="fill" 
                      objectFit="cover" 
-                     className="rounded-lg"
+                     className="rounded-[6px]"
                    />
                  </div>
                  <h3 className="text-sm font-semibold mb-1 truncate">{product.name}</h3>

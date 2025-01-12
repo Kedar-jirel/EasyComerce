@@ -28,7 +28,7 @@ const CartItem = ({
         <img
           src={item.product.image || '/placeholder.svg'}
           alt={item.product.name}
-          className="w-20 h-20 object-cover rounded"
+          className="w-20 h-20 object-cover rounded-[6px]"
         />
         <div>
           <h2 className="text-lg font-semibold">{item.product.name}</h2>

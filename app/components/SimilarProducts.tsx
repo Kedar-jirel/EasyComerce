@@ -54,7 +54,7 @@ export default function SimilarProducts({ currentProductId, category }: SimilarP
         <h2 className="text-2xl font-bold mb-4">Similar Products</h2>
         <div className="flex space-x-4 overflow-x-auto pb-4">
           {[...Array(4)].map((_, index) => (
-            <div key={index} className="flex-none w-48 sm:w-56 md:w-64 border rounded-lg p-4">
+            <div key={index} className="flex-none w-48 sm:w-56 md:w-64 border rounded-lg p-4 rounded-[6px]">
               <Shimmer className="w-full aspect-square mb-2 rounded-lg" />
               <Shimmer className="w-3/4 h-4 mb-1" />
               <Shimmer className="w-1/2 h-4 mb-1" />
@@ -91,14 +91,14 @@ export default function SimilarProducts({ currentProductId, category }: SimilarP
         >
           {products.map((product) => (
             <Link key={product.id} href={`/product/${product.id}`} className="flex-none w-48 sm:w-56 md:w-64">
-              <div className="border rounded-lg p-4 hover:shadow-lg transition-shadow h-full flex flex-col">
+              <div className="border rounded-lg p-4 hover:shadow-lg transition-shadow h-full flex flex-col rounded-[6px]">
                 <div className="relative aspect-square mb-2 flex-shrink-0">
                   <Image 
                     src={product.image} 
                     alt={product.name} 
                     layout="fill" 
                     objectFit="cover" 
-                    className="rounded-lg"
+                    className="rounded-[6px]"
                   />
                 </div>
                 <h3 className="text-sm font-semibold mb-1 line-clamp-2">{product.name}</h3>

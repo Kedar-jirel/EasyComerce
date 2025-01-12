@@ -80,7 +80,7 @@ export default function RatingAndComments({ productId }: RatingAndCommentsProps)
           <textarea
             id="comment"
             rows={4}
-            className="w-full px-3 py-2 text-gray-700 border rounded-lg focus:outline-none"
+            className="w-full px-3 py-2 text-gray-700 border rounded-[6px] focus:outline-none "
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             required
@@ -88,7 +88,7 @@ export default function RatingAndComments({ productId }: RatingAndCommentsProps)
         </div>
         <Button
           type="submit"
-          className="w-48 bg-blue-600 hover:bg-blue-700 text-white"
+          className="w-48 bg-blue-600 hover:bg-blue-700 text-white rounded-[6px]"
         >
           Submit Review
         </Button>

@@ -19,7 +19,7 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col">
        {/* <Header /> Add the Header component  */}
-      <main className="flex-grow container mx-auto px-20 py-8"> 
+      <main className="flex-grow container mx-auto px-6 py-8"> 
         <CategoryTabs onCategoryChange={handleCategoryChange} />
         <ImageSlider category={category} />
         <TrendingProducts category={category} />
