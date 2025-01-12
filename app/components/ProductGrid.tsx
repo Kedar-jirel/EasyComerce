@@ -84,7 +84,7 @@ export default function ProductGrid({ category }: ProductGridProps) {
                     alt={banner.title}
                     width={200} 
                     height={200}
-                    className="rounded-[6px]"
+                    className="rounded-[6px] object-cover"
                   />
                 </div>
               </div>
