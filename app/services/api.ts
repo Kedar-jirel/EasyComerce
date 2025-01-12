@@ -4,7 +4,10 @@ import { Product } from '../store/productsSlice';
 import { Banner } from '../store/bannerSlice';
 
 
-const API_URL = 'http://localhost:3001/api';
+const API_URL = 'https://ecommercebackend-xtv3.onrender.com/api';
+
+// const API_URL = 'http://localhost:3001/api';
+
 
 const api = axios.create({
   baseURL: API_URL,
@@ -124,7 +127,7 @@ export const getSimilarProducts = async (category: string): Promise<Product[]> =
 };
 
 
-export const getBannerByCategory = async (category: string): Promise<Banner> => {
+export const getBannerByCategory = async (category: string): Promise<Banner[]> => {
   const response = await api.post(`/banners`,{category});
   const {status, message, data} = response.data;
   return data;
