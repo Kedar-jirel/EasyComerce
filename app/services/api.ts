@@ -125,8 +125,9 @@ export const getSimilarProducts = async (category: string): Promise<Product[]> =
 
 
 export const getBannerByCategory = async (category: string): Promise<Banner> => {
-  const response = await api.get(`/banners?category=${category}`);
-  return response.data;
+  const response = await api.post(`/banners`,{category});
+  const {status, message, data} = response.data;
+  return data;
 };
 
 

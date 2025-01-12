@@ -1,12 +1,12 @@
-import { Star } from 'lucide-react'
+import { Star, ChevronLeft, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '../store/store'
 import { fetchProducts } from '../store/productsSlice'
 import Shimmer from './Shimmer'
-import { fetchBannerByCategory } from '../../app/store/bannerSlice'
+import { fetchBannersByCategory } from '../../app/store/bannerSlice'
 
 interface ProductGridProps {
   category: string;
@@ -19,13 +19,14 @@ export default function ProductGrid({ category }: ProductGridProps) {
   const status = useSelector((state: RootState) => state.products.status)
   const error = useSelector((state: RootState) => state.products.error)
   const searchQuery = useSelector((state: RootState) => state.search.query)
-  const banner = useSelector((state: RootState) => state.banner.data)
+  const banners = useSelector((state: RootState) => state.banner.data)
   const bannerStatus = useSelector((state: RootState) => state.banner.status)
+  const [currentBannerIndex, setCurrentBannerIndex] = useState(0)
 
 
   useEffect(() => {
     dispatch(fetchProducts())
-    dispatch(fetchBannerByCategory(category))
+    dispatch(fetchBannersByCategory(category))
   }, [dispatch, category])
 
   var filteredProducts ;
@@ -39,36 +40,80 @@ export default function ProductGrid({ category }: ProductGridProps) {
     );
   }
 
- const getBannerContent = () => {
+  const nextBanner = () => {
+    setCurrentBannerIndex((prevIndex) => (prevIndex + 1) % banners.length)
+  }
+
+  const prevBanner = () => {
+    setCurrentBannerIndex((prevIndex) => (prevIndex - 1 + banners.length) % banners.length)
+  }
+
+
+  const getBannerContent = () => {
     if (bannerStatus === 'loading') {
       return (
         <div className="w-full bg-gray-200 h-48 animate-pulse rounded-lg"></div>
       )
     }
 
-    if (bannerStatus === 'failed' || !banner) {
+    if (bannerStatus === 'failed' || banners.length === 0) {
       return null
     }
 
     return (
-      <div className="w-full bg-gradient-to-r from-green-600 to-orange-500 overflow-hidden shadow-lg rounded-[6px]">
-        <div className="flex items-center justify-between p-6">
-          <div className="text-white">
-            <h3 className="text-2xl font-bold mb-2">{banner.title}</h3>
-            <p className="text-lg mb-4">{banner.description}</p>
-            <button className="bg-white text-sky-500 px-6 py-2 rounded-full font-semibold hover:bg-sky-100 transition-colors rounded-[6px]">
-              {banner.buttonText}
-            </button>
+      <div className="relative w-full h-[200px] mb-8">
+        {banners.map((banner, index) => (
+          <div
+            key={banner.id}
+            className={`absolute top-0 left-0 w-full h-full transition-opacity duration-500 ease-in-out ${
+              index === currentBannerIndex ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <div className="w-full h-full bg-gradient-to-r from-green-600 to-orange-500 overflow-hidden shadow-lg rounded-[6px]">
+              <div className="flex items-center justify-between p-6 h-full">
+                <div className="text-white">
+                  <h3 className="text-2xl font-bold mb-2">{banner.title}</h3>
+                  <p className="text-lg mb-4">{banner.description}</p>
+                  <button className="bg-white text-sky-500 px-6 py-2 rounded-full font-semibold hover:bg-sky-100 transition-colors rounded-[6px]">
+                    Shop Now
+                  </button>
+                </div>
+                <div className="hidden md:block">
+                  <Image 
+                    src={banner.image}
+                    alt={banner.title}
+                    width={200} 
+                    height={200}
+                    className="rounded-[6px]"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
-          <div className="hidden md:block">
-            <Image 
-              src={banner.image}
-              alt={banner.title}
-              width={200} 
-              height={200}
-              className="rounded-[6px]"
-            />
-          </div>
+        ))}
+        <button
+          onClick={prevBanner}
+          className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-50 hover:bg-opacity-75 rounded-full p-2 z-10"
+          aria-label="Previous banner"
+        >
+          <ChevronLeft size={24} />
+        </button>
+        <button
+          onClick={nextBanner}
+          className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-50 hover:bg-opacity-75 rounded-full p-2 z-10"
+          aria-label="Next banner"
+        >
+          <ChevronRight size={24} />
+        </button>
+        <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-2">
+          {banners.map((_, index) => (
+            <div
+              key={index}
+              className={`w-2 h-2 rounded-full ${
+                index === currentBannerIndex ? 'bg-white' : 'bg-gray-400'
+              }`}
+            ></div>
+          ))}
         </div>
       </div>
     )

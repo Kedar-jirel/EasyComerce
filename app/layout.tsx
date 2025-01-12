@@ -7,6 +7,7 @@ import { Provider } from 'react-redux'
 import { store } from './store/store'
 import Header from './components/Header'
 import { usePathname } from 'next/navigation'
+import { StrictMode } from 'react';
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -26,12 +27,14 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
+      <StrictMode>
         <Provider store={store}>
           <AuthProvider>
               {!isAuthPage && <Header />}
               {children}
           </AuthProvider>
         </Provider>
+        </StrictMode>
       </body>
     </html>
   )

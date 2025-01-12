@@ -57,11 +57,11 @@ export default function Signup() {
       {/* Left side - Image */}
       <div className="hidden lg:block lg:w-1/2 relative">
         <Image
-          src="/placeholder.svg?height=1080&width=1080&text=Modern+Building"
+          src="/background.png?height=1080&width=1080&text=Modern+Building"
           alt="Modern building facade"
           layout="fill"
           objectFit="cover"
-          className="brightness-95"
+          className="brightness-95 bg-gradient-to-b from-green-500 to-blue-500"
         />
       </div>
 

@@ -1,5 +1,5 @@
 import { CartItemType } from '@/app/store/cartSlice';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {Trash2 } from 'lucide-react'
 import { useSelector } from 'react-redux';
 
@@ -15,11 +15,20 @@ const CartItem = ({
 
 
  const [quantity, setQuantity] = useState(item.quantity??0);
+ const [isMounted, setIsMounted] = useState(false);
 
 
  const onQuantityUpdated = (productId:string, quantity: number) => {
    setQuantity(quantity);
    handleQuantityChange(productId,quantity);
+  }
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, [])
+
+  if (!isMounted) {
+    return null; // Prevents server-side content mismatch during SSR hydration
   }
 
   return (
@@ -29,20 +38,19 @@ const CartItem = ({
           src={item.product.image || '/placeholder.svg'}
           alt={item.product.name}
           className="w-20 h-20 object-cover rounded-[6px]"
-        />
+        >
+          </img>
         <div>
-          <h2 className="text-lg font-semibold">{item.product.name}</h2>
-          <p className="text-gray-600">${item.product.price}</p>
+          <h2 className="text-lg font-semibold">{item.product?.name??""}</h2>
+          <p className="text-gray-600">${item.product?.price??""}</p>
         </div>
       </div>
       <div className="flex items-center space-x-4">
                     <input
                       type="number"
                       min="1"
-                      value={quantity}
+                      value={quantity??0}
                       onChange={(e) => {
-                        console.log(item.product);
-                        console.log(item.product.id);
                         onQuantityUpdated(item.product.id, parseInt(e.target.value))
                       }}
                       className="border rounded px-2 py-1 w-16 text-center"
