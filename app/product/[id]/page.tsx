@@ -52,7 +52,6 @@ export default function ProductDetails() {
 
   const handleAddToCart = () => {
     if (isLoggedIn) {
-      console.log("ProdcutId",product.id);
       dispatch(addItemToCart({ productId: product.id!, quantity }))
       alert(`Added ${quantity} ${product.name}(s) to cart!`)
     } else {
