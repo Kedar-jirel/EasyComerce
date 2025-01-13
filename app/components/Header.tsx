@@ -19,14 +19,14 @@ import { RootState, AppDispatch } from '../store/store'
 import { useState, useEffect } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { setSearchQuery } from '../store/searchSlice'
-import { fetchCart } from '../store/cartSlice'
+import { fetchAllCarts } from '../store/cartSlice'
 import { NotificationsDropdown } from './NotificationsDropdown'
 
 export default function Header() {
   const dispatch = useDispatch<AppDispatch>()
   const router = useRouter()
   const cart = useSelector((state: RootState) => state.cart)
-  const { user, logout, isLoggedIn } = useAuth()
+  const { user,  logout,  isLoggedIn } = useAuth()
   const [showSearch, setShowSearch] = useState(true)
   const pathname = usePathname()
 
@@ -40,13 +40,14 @@ export default function Header() {
     }, 0);
   }
 
+
   useEffect(() => {
     setShowSearch(pathname === '/')
   }, [pathname])
 
   useEffect(() => {
     if (isLoggedIn) {
-      dispatch(fetchCart())
+      dispatch(fetchAllCarts())
     }
   }, [isLoggedIn, dispatch])
 
@@ -61,8 +62,8 @@ export default function Header() {
   }
 
   return (
-    <header className="bg-blue-600 text-white p-4">
-      <div className={`container mx-auto flex items-center ${!showSearch ? 'justify-between' : ''}`}>
+<header className="bg-blue-600 text-white p-4 sticky top-0 z-50">
+<div className={`container mx-auto flex items-center ${!showSearch ? 'justify-between' : ''}`}>
         <div className="flex items-center flex-grow">
           <Link href="/" className="flex items-center gap-2 mr-4">
             <Image
@@ -119,17 +120,14 @@ export default function Header() {
         </div>
       </div>
       <DropdownMenuSeparator />
-      <DropdownMenuItem asChild>
-        <Link href="/">Dashboard</Link>
+      <DropdownMenuItem>
+      <Link href="/profile">Profile</Link>
       </DropdownMenuItem>
-      <DropdownMenuItem asChild>
-        <Link href="/profile">Edit Profile</Link>
+      <DropdownMenuItem>Settings
       </DropdownMenuItem>
-      <DropdownMenuSeparator />
       <DropdownMenuItem
         className="cursor-pointer"
-        onSelect={handleLogout}
-      >
+        onSelect={handleLogout}>
         Log Out
       </DropdownMenuItem>
     </DropdownMenuContent>

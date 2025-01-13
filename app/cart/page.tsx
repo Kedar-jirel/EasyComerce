@@ -7,9 +7,10 @@ import Footer from '../components/Footer'
 import { useSelector, useDispatch } from 'react-redux'
 import { AppDispatch,RootState } from '../store/store'
 import { Button } from "@/components/ui/button"
-import { removeItemFromCart, updateItemInCart, fetchCart } from '../store/cartSlice'
+import { removeItemFromCart, updateItemInCart, fetchAllCarts } from '../store/cartSlice'
 import Shimmer from '../components/Shimmer'
 import CartItem from './item/cartItem'
+import Header from '../components/Header'
 
 export default function Cart() {
   const cart = useSelector((state: RootState) => state.cart);
@@ -44,7 +45,7 @@ export default function Cart() {
   }
 
   useEffect(() => {
-    dispatch(fetchCart())
+    dispatch(fetchAllCarts())
   }, [dispatch])
 
 

@@ -36,7 +36,7 @@ export default function ProductGrid({ category }: ProductGridProps) {
     filteredProducts = products.filter(product =>
       (category === 'All' || product.category === category) &&
       (product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-       product.description.toLowerCase().includes(searchQuery.toLowerCase()))
+       product.description?.toLowerCase().includes(searchQuery.toLowerCase()))
     );
   }
 

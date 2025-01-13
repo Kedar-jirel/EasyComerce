@@ -21,7 +21,7 @@ export default function ForYouProducts({ category }: ForYouProductsProps) {
     .filter(product => 
       (category === 'All' || product.category === category) &&
       (product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-       product.description.toLowerCase().includes(searchQuery.toLowerCase()))
+       product.description?.toLowerCase().includes(searchQuery.toLowerCase()))
     )
     .sort(() => Math.random() - 0.5)
     .slice(0, 8)
@@ -108,7 +108,7 @@ export default function ForYouProducts({ category }: ForYouProductsProps) {
                  <p className="text-gray-600">${product.price.toFixed(2)}</p>
                  <div className="flex items-center mt-1">
                    <Star className="text-yellow-400 fill-current" size={12} />
-                   <span className="ml-1 text-xs text-gray-600">{product.rating.toFixed(1)}</span>
+                   <span className="ml-1 text-xs text-gray-600">{(product.rating??0).toFixed(1)}</span>
                  </div>
                </div>
              </Link>

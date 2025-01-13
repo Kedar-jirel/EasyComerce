@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Mail, Lock, User, Facebook, Linkedin } from 'lucide-react'
 
+
 export default function Signup() {
   const [formData, setFormData] = useState({
     username: '',
@@ -18,9 +19,9 @@ export default function Signup() {
     confirmPassword: ''
   })
   const [acceptTerms, setAcceptTerms] = useState(false)
-  const [error, setError] = useState('')
+  const [error,  setError] = useState('')
   const router = useRouter()
-  const { signup } = useAuth()
+  const { signup, role , isLoggedIn} = useAuth()
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
@@ -46,7 +47,15 @@ export default function Signup() {
 
     try {
       await signup(formData.username, formData.email, formData.password)
-      router.push('/')
+      console.log("Reachedahreasdfsaf");
+      console.log(isLoggedIn);
+      if(isLoggedIn){
+        // if(role === 'admin'){
+        //   router.push('/admin')
+        // }else{
+        //   router.push('/admin')
+        // }
+      }
     } catch (err) {
       setError('Failed to create an account')
     }

@@ -17,11 +17,11 @@ export default function Login() {
   const [error, setError] = useState('')
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { login, isLoggedIn } = useAuth()
-
+  const { login, isLoggedIn ,role} = useAuth()
   const redirect = searchParams.get('redirect') || '/'
   const action = searchParams.get('action')
   const quantity = searchParams.get('quantity')
+
 
   useEffect(() => {
     if (isLoggedIn) {
@@ -44,7 +44,11 @@ export default function Login() {
     if (action === 'addToCart') {
       router.push(`${redirect}`)
     } else {
-      router.push(redirect)
+      if(role =='admin'){
+        router.push('/admin')
+      }else{
+        router.push(redirect)
+      }
     }
   }
 

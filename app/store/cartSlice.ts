@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction, createAsyncThunk } from '@reduxjs/toolkit';
 import { getCart, addToYourCart, updateCartItem, removeFromCart } from '../services/api';
 import { Product } from './productsSlice';
+import { User } from './usersSlice';
 
 export interface CartItemType{
   product: Product; // Product object, using the Product class
@@ -9,7 +10,7 @@ export interface CartItemType{
 
 export interface Cart {
   id: string;
-  userId: string;
+  user: User;
   items: CartItemType[];
 }
 
@@ -20,16 +21,12 @@ interface CartState {
 }
 
 const initialState: CartState = {
-  cart: {
-    id: '',
-    userId: '',
-    items: [],
-  },
+  cart: null,
   status: 'loading',
   error: null,
 };
 
-export const fetchCart = createAsyncThunk('cart/fetchCart', async () => {
+export const fetchAllCarts = createAsyncThunk('cart/fetchCart', async () => {
   const cart = await getCart();
   return cart;
 });
@@ -62,15 +59,15 @@ export const cartSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchCart.pending, (state) => {
+      .addCase(fetchAllCarts.pending, (state) => {
         state.status = "loading";
         state.error = null;
       })
-      .addCase(fetchCart.fulfilled, (state, action) => {
+      .addCase(fetchAllCarts.fulfilled, (state, action) => {
         state.status = "succeeded";
         state.cart = action.payload;
       })
-      .addCase(fetchCart.rejected, (state, action) => {
+      .addCase(fetchAllCarts.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.error.message || 'Failed to fetch cart';
       })

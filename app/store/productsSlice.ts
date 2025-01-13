@@ -1,16 +1,20 @@
 import { createSlice, PayloadAction, createAsyncThunk } from '@reduxjs/toolkit'
-import { getProductById, getProducts } from '../services/api'
+import { getProductById, getProducts, apiCreateProduct, apiUpdateProduct, apiDeleteProduct} from '../services/api'
+
 
 export interface Product {
-  id: string
+  id?: string
   name: string
   price: number
-  rating: number
+  rating?: number
   image: string
-  description: string
-  category: string
-  videoId: string
-  stock: number
+  description?: string
+  category?: string
+  videoId?: string
+  stock?: number
+  trending?: boolean
+  foryou?: boolean
+
 }
 
 interface ProductsState {
@@ -36,6 +40,33 @@ export const fetchProductById = createAsyncThunk('products/fetchProductById', as
   const product = await getProductById(id);
   return product;
 });
+
+
+export const createProduct = createAsyncThunk('products/createProduct', async (newProduct: Product) => {
+    const product = await apiCreateProduct(newProduct);
+    return product;
+  }
+);
+
+// Action to delete a product
+
+
+export const updateProduct = createAsyncThunk(
+  'products/updateProduct',
+  async (updatedProduct: Product, { rejectWithValue }) => {
+    const product = await apiUpdateProduct(updatedProduct);
+    return product;
+  }
+);
+
+export const deleteProduct = createAsyncThunk(
+  'products/deleteProduct',
+  async (id: string, { rejectWithValue }) => {
+      await apiDeleteProduct(id);
+      return id;
+  }
+);
+
 
 export const productsSlice = createSlice({
   name: 'products',

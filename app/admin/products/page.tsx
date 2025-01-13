@@ -1,0 +1,399 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/app/store/store";
+import { createProduct, fetchProducts,updateProduct, deleteProduct, Product } from "@/app/store/productsSlice";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Trash2, PencilIcon } from "lucide-react";
+
+export default function AdminProducts() {
+  const dispatch = useDispatch<AppDispatch>();
+
+  const categories = [
+  'Electronics', 'Fashion', 'Home & Garden', 'Sports', 'Toys & Hobbies', 'Health & Beauty', 'Automotive', 'Industrial'
+  ]
+
+  const products = useSelector((state: RootState) => state.products.list);
+  const status = useSelector((state: RootState) => state.products.status);
+  const error = useSelector((state: RootState) => state.products.error);
+  const [title, setButtonTitle] = useState<String>("Add New Banner");
+  const [product, setProduct] = useState<Product>({
+    name: "",
+    price: 0,
+    description: "",
+    category: "",
+    image: "",
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [productsPerPage] = useState(5);  // You can change this number
+
+
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    const checked = (e.target as HTMLInputElement).checked;
+    const type = (e.target as HTMLInputElement).type;
+    setProduct((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+  };
+
+  const handleCheckboxChange = (name: string, checked: boolean) => {
+    setProduct((prev) => ({
+      ...prev,
+      [name]: checked,
+    }));
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setProduct((prev) => ({
+          ...prev,
+          image: file.name, // or the file URL after uploading it to a server
+        }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleEdit = (product: Product) => {
+    setProduct(product);
+    setButtonTitle("Update Product")
+  };
+
+
+  const handleDelete = (productId: string) => {
+    if (window.confirm("Are you sure you want to delete this product?")) {
+      dispatch(deleteProduct(productId))
+        .unwrap()
+        .then(() => {
+          alert("Product deleted successfully!");
+          dispatch(fetchProducts());
+        })
+        .catch((err: Error) => alert("Failed to delete product: " + err.message));
+    }
+  };
+
+
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (
+      !product.name ||
+      !product.price ||
+      !product.description ||
+      !product.category ||
+      !product.image
+    ) {
+      alert("Please fill out all required fields.");
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      // Dispatch the action to add the product to the Redux store
+      await dispatch(createProduct(product)).unwrap(); // Assuming createProduct is async
+      // Reset the form after successful submission
+      setProduct({
+        name: "",
+        price: 0,
+        description: "",
+        category: "",
+        image: "",
+      });
+      alert("Product added successfully!");
+      dispatch(fetchProducts());
+    } catch (error) {
+      alert("Failed to add product: ");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  useEffect(() => {
+    dispatch(fetchProducts());
+  }, [dispatch]);
+
+  if (status === "loading") {
+    return <div>Loading products....</div>;
+  }
+
+  if (status === "failed") {
+    return <div>Error: {error}</div>;
+  }
+
+  // Pagination Logic
+  const indexOfLastProduct = currentPage * productsPerPage;
+  const indexOfFirstProduct = indexOfLastProduct - productsPerPage;
+  const currentProducts = products.slice(indexOfFirstProduct, indexOfLastProduct);
+
+  const totalPages = Math.ceil(products.length / productsPerPage);
+
+  const handlePageChange = (pageNumber: number) => {
+    setCurrentPage(pageNumber);
+  };
+
+  const handleCancel = () => {
+    setProduct({
+      name: "",
+      price: 0,
+      description: "",
+      category: "",
+      image: "",
+    });
+    setButtonTitle("Add New Product"); // Reset the button title
+  };
+
+
+  return (
+    <div className="flex gap-6 p-6">
+      {/* Add Product Form */}
+      <div className="w-1/3 bg-white rounded-lg shadow p-6">
+        <h2 className="text-2xl font-semibold mb-6">{title}</h2>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="name" className="block mb-1">
+              Product Name
+            </label>
+            <Input
+              type="text"
+              id="name"
+              name="name"
+              value={product.name}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="price" className="block mb-1">
+              Price
+            </label>
+            <Input
+              type="number"
+              id="price"
+              name="price"
+              value={product.price}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="description" className="block mb-1">
+              Description
+            </label>
+            <Input
+              type="text"
+              id="description"
+              name="description"
+              value={product.description}
+              onChange={handleChange}
+              required
+            />
+          </div>
+      <div>
+            <label htmlFor="category" className="block mb-1">
+              Category
+            </label>
+            <select
+              id="category"
+              name="category"
+              value={product.category}
+              onChange={handleChange}
+              required
+              className="w-full p-2 border border-gray-300 rounded"
+            >
+              <option value="" disabled>Select a category</option>
+              {categories.map((category, index) => (
+                <option key={index} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="image" className="block mb-1">
+              Image
+            </label>
+            <Input
+              type="text"
+              id="image"
+              name="image"
+              value={product.image}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          {/* <div>
+            <label htmlFor="image" className="block mb-1">
+              Image
+            </label>
+            <div className="flex items-center">
+          <Input
+            type="text"
+            id="image"
+            name="image"
+            readOnly= {false}
+            value={product.image || ""}
+            // disabled
+            className="w-full mr-2"
+          />
+          <Button
+            onClick={() => document.getElementById("imageInput")?.click()}
+            type="button"
+            className="bg-blue-600 hover:bg-blue-700 text-white"
+          >
+            Choose Image
+          </Button>
+          <input
+            id="imageInput"
+            type="file"
+            accept="image/*"
+            onChange={handleImageChange}
+            className="hidden"
+          />
+        </div>
+          </div> */}
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              id="isTrending"
+              name="isTrending"
+              checked={product.trending}
+              onCheckedChange={(checked) =>
+                handleCheckboxChange("isTrending", checked as boolean)
+              }
+            />
+            <label htmlFor="isTrending">Trending Product</label>
+          </div>
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              id="isForYou"
+              name="isForYou"
+              checked={product.foryou}
+              onCheckedChange={(checked) =>
+                handleCheckboxChange("isForYou", checked as boolean)
+              }
+            />
+            <label htmlFor="isForYou">For You Product</label>
+          </div>
+
+
+          <div className="flex space-x-4">
+       <Button
+            type="button"
+            onClick={handleCancel}
+            className="w-48 bg-gray-400 hover:bg-gray-500 text-white"
+          >
+            Cancel
+          </Button>
+          <Button 
+              onClick={handleSubmit}
+              type="submit" 
+              disabled={isSubmitting}
+              className={`w-48 bg-blue-600 hover:bg-blue-700 text-white`}>
+                {isSubmitting ? "Adding..." : title}
+            </Button>
+            </div>
+        </form>
+      </div>
+
+      {/* Product List with Pagination */}
+      <div className="w-2/3 bg-white rounded-lg shadow p-6">
+        <h2 className="text-2xl font-semibold mb-6">Product List</h2>
+        <div className="space-y-4">
+          {products.length === 0 ? (
+            <p>No products found matching your search criteria.</p>
+          ) : (
+            <div className="container">
+              <table className="table-auto w-full border-collapse border border-gray-300">
+                <thead className="bg-gray-200">
+                  <tr>
+                    <th className="border border-gray-300 px-4 py-2">Image</th>
+                    <th className="border border-gray-300 px-4 py-2">Name</th>
+                    <th className="border border-gray-300 px-4 py-2">Price</th>
+                    <th className="border border-gray-300 px-4 py-2">Description</th>
+                    <th className="border border-gray-300 px-4 py-2"></th>
+                    <th className="border border-gray-300 px-4 py-2"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {currentProducts.reverse().map((product) => (
+                    <tr key={product.id}>
+                      <td className="border border-gray-300 px-4 py-2">
+                        <img
+                          src={product.image || "/placeholder.svg"}
+                          alt={product.name}
+                          className="w-20 h-20 object-cover rounded-[6px]"
+                        />
+                      </td>
+                      <td className="border border-gray-300 px-4 py-2">{product.name}</td>
+                      <td className="border border-gray-300 px-4 py-2">Rs.{product.price}</td>
+                      <td className="border border-gray-300 px-4 py-2 text-left">
+                        {product.description}
+                      </td>
+                      <td className="border border-gray-300 px-4 py-2">
+                        <button
+                          onClick={() =>  {
+                            handleDelete(product.id!);
+                          }}
+                          className="text-red-500 hover:text-red-700"
+                        >
+                          <Trash2 size={20} />
+                        </button>
+                      </td>
+                      <td className="border border-gray-300 px-4 py-2">
+                        <button
+                          onClick={() => {
+                            handleEdit(product);
+                          }}
+                          className="text-blue-500 hover:text-blue-700"
+                        >
+                          <PencilIcon size={20} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              {/* Pagination Controls */}
+              <div className="flex justify-between mt-4">
+                <button
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage === 1}
+                  className="bg-gray-300 px-4 py-2 rounded"
+                >
+                  Previous
+                </button>
+                <div className="flex space-x-2">
+                  {[...Array(totalPages)].map((_, index) => (
+                    <button
+                      key={index}
+                      onClick={() => handlePageChange(index + 1)}
+                      className={`px-4 py-2 rounded ${currentPage === index + 1 ? 'bg-blue-500 text-white' : 'bg-gray-200'}`}
+                    >
+                      {index + 1}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                  className="bg-gray-300 px-4 py-2 rounded"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -53,7 +53,7 @@ export default function ProductDetails() {
   const handleAddToCart = () => {
     if (isLoggedIn) {
       console.log("ProdcutId",product.id);
-      dispatch(addItemToCart({ productId: product.id, quantity }))
+      dispatch(addItemToCart({ productId: product.id!, quantity }))
       alert(`Added ${quantity} ${product.name}(s) to cart!`)
     } else {
       router.push(`/login?redirect=/product/${productId}&action=addToCart`)
@@ -72,7 +72,7 @@ export default function ProductDetails() {
           <span className="font-semibold">Out of Stock</span>
         </div>
       )
-    } else if (product.stock <= 5) {
+    } else if (product?.stock??0 <= 5) {
       return (
         <div className="flex items-center text-yellow-600 mb-4">
           <AlertTriangle size={20} className="mr-2" />
@@ -93,7 +93,7 @@ export default function ProductDetails() {
         <div className="grid md:grid-cols-2 gap-8 mb-8">
           <div>
             <Image src={product.image} alt={product.name} width={400} height={400} className="w-full h-auto rounded-[6px] shadow-lg mb-4" />
-            <YouTubePlayer videoId={product.videoId} />
+            <YouTubePlayer videoId={product.videoId??""} />
           </div>
           <div>
             <h1 className="text-3xl font-bold mb-4">{product.name}</h1>
@@ -137,8 +137,8 @@ export default function ProductDetails() {
             </div>
           </div>
         </div>
-        <SimilarProducts currentProductId={product.id} category={product.category} />
-        <RatingAndComments productId={product.id} />
+        <SimilarProducts currentProductId={product?.id??""} category={product.category??""} />
+        <RatingAndComments productId={product.id??""} />
       </main>
       <Footer />
     </div>

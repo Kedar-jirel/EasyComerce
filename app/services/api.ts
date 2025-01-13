@@ -1,12 +1,29 @@
 import axios from 'axios';
-import { Cart } from '../store/cartSlice';
-import { Product } from '../store/productsSlice';
+import { Cart, CartItemType } from '../store/cartSlice';
+import { Product, updateProduct } from '../store/productsSlice';
 import { Banner } from '../store/bannerSlice';
+import { User } from '../store/usersSlice';
+import { stat } from 'fs';
 
 
-const API_URL = 'https://ecommercebackend-xtv3.onrender.com/api';
+// Define generic API response class
+export class ApiResponse<T> {
+  status: string;
+  message?: string;
+  data?: T;
 
-// const API_URL = 'http://localhost:3001/api';
+  constructor(status: string, message?: string, data?: T) {
+    this.status = status;
+    this.message = message;
+    this.data = data;
+  }
+}
+
+
+
+// const API_URL = 'https://ecommercebackend-xtv3.onrender.com/api';
+
+const API_URL = 'http://localhost:3001/api';
 
 
 const api = axios.create({
@@ -29,6 +46,12 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+
+const getErrorMessage = (error: unknown): string => {
+  if (error instanceof Error) return error.message;
+  return String(error);
+};
+
 export const getProducts = async (): Promise<Product[]> => {
   const response = await api.get('/products');
   const {status, message, data} = response.data;
@@ -41,8 +64,39 @@ export const getProductById = async (id: String): Promise<Product> => {
   return data;
 };
 
+export const apiCreateProduct = async (updatedProduct: Product): Promise<Product> => {
+  let endPoint = '';
+  if (updatedProduct.id) {
+    endPoint = `/products/${updatedProduct.id}`;
+  } else {
+    endPoint = '/products/';
+  }
+    const response = await api.post(endPoint, updatedProduct);
+    const { status, message, data } = response.data;
+    return data;
+};
+
+export const apiUpdateProduct = async (updatedProduct: Product): Promise<Product> => {
+  const response = await api.put(`/products/${updatedProduct.id}`, updatedProduct);
+  const { status, message, data } = response.data;
+  return data;
+};
+
+export const apiDeleteProduct = async(id: string): Promise<Product> => {
+  const response = await api.delete(`/products/${id}`);
+  const { status, message, data } = response.data;
+  return data;
+};
+
+
 export const getCart = async (): Promise<Cart> => {
   const response = await api.get('/cart');
+  const {status, message, data} = response.data;
+  return data;
+};
+
+export const getOrders = async (): Promise<Cart[]> => {
+  const response = await api.get('/cart/orders');
   const {status, message, data} = response.data;
   return data;
 };
@@ -66,15 +120,17 @@ export const removeFromCart = async (productId: string): Promise<Cart> => {
   return data;
 };
 
-export const login = async (email: string, password: string): Promise<{ accessToken: string, refreshToken: string, id: number; username: string; email: string }> => {
+export const login = async (email: string, password: string): Promise<{ accessToken: string, refreshToken: string, id: number; username: string; email: string, role:string }> => {
   const response = await api.post('/users/login', { email, password });
   const{status,message, data} = response.data;
   return data;
 };
 
-export const register = async (username: string, email: string, password: string): Promise<{ accessToken: string, refreshToken: string, id: number; username: string; email: string }> => {
-  const response = await api.post('/users', { username, email, password });
-  return response.data;
+export const register = async (username: string, email: string, password: string): Promise<{ accessToken: string, refreshToken: string, id: number; username: string; email: string, role:string}> => {
+  const response = await api.post('/users/register', { username, email, password });
+  const{status,message, data} = response.data;
+  console.log(data);
+  return data;
 };
 
 export const addRating = async (productId: String, rating: number, comment: string): Promise<any> => {
@@ -127,10 +183,34 @@ export const getSimilarProducts = async (category: string): Promise<Product[]> =
 };
 
 
+export const addUpdateBanner = async (banner: Banner): Promise<Banner> => {
+  let endPoint = '';
+  if(banner.id){
+    endPoint = `/banners/add/${banner.id}`;
+  }else{
+    endPoint = `/banners/add`;
+  }
+  const response = await api.post(endPoint,banner);
+  const {status, message, data} = response.data;
+  return data;
+};
+
 export const getBannerByCategory = async (category: string): Promise<Banner[]> => {
   const response = await api.post(`/banners`,{category});
   const {status, message, data} = response.data;
   return data;
+};
+
+
+export const apiDeleteBanner = async(id: string): Promise<Product> => {
+  const response = await api.delete(`/banners/${id}`);
+  const { status, message, data } = response.data;
+  return data;
+};
+
+export const getUsers = async (): Promise<User[]> => {
+  const response = await api.get('/users');
+  return response.data;
 };
 
 

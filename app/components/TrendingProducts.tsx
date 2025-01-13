@@ -25,7 +25,7 @@ export default function TrendingProducts({ category }: TrendingProductsProps) {
 
   const filteredProducts = products.filter(product => 
     (product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-     product.description.toLowerCase().includes(searchQuery.toLowerCase()))
+     product.description?.toLowerCase().includes(searchQuery.toLowerCase()))
   )
 
   const scroll = (direction: 'left' | 'right') => {
@@ -109,7 +109,7 @@ export default function TrendingProducts({ category }: TrendingProductsProps) {
                 <p className="text-gray-600">${product.price.toFixed(2)}</p>
                 <div className="flex items-center mt-1">
                   <Star className="text-yellow-400 fill-current" size={12} />
-                  <span className="ml-1 text-xs text-gray-600">{product.rating.toFixed(1)}</span>
+                  <span className="ml-1 text-xs text-gray-600">{(product.rating??0).toFixed(1)}</span>
                 </div>
               </div>
             </Link>

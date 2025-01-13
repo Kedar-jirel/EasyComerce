@@ -51,14 +51,14 @@ const CartItem = ({
                       min="1"
                       value={quantity??0}
                       onChange={(e) => {
-                        onQuantityUpdated(item.product.id, parseInt(e.target.value))
+                        onQuantityUpdated(item.product.id!, parseInt(e.target.value))
                       }}
                       className="border rounded px-2 py-1 w-16 text-center"
                     />
                     <button
                       onClick={()=>{
                         console.log(item.product);
-                        handleRemoveFromCart(item.product.id);
+                        handleRemoveFromCart(item.product.id!);
                       }}
                       className="text-red-500 hover:text-red-700">
                       <Trash2 size={20} />

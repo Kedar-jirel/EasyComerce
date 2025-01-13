@@ -9,6 +9,11 @@ import trendingProductsReducer from './trendingProductsSlice'
 import similarProductsReducer from './similarProductsSlice'
 import cartReducer from './cartSlice'
 import bannerReducer from './bannerSlice'
+import usersReducer from './usersSlice'
+import ordersReducer from './orderSlice'
+
+
+
 
 
 
@@ -47,7 +52,8 @@ export const store = configureStore({
     trendingProducts: trendingProductsReducer,
     similarProducts: similarProductsReducer,
     banner: bannerReducer,
-
+    users: usersReducer,
+    orders: ordersReducer,
   },
   preloadedState: {
     cart: loadState(),

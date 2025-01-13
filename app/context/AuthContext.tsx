@@ -2,11 +2,13 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import { login as apiLogin, register as apiRegister, setAuthToken } from '../services/api'
+import { useRouter } from 'next/navigation'
 
 type User = {
   id: number
   username: string
-  email: string
+  email: string,
+  role: string
 }
 
 type AuthContextType = {
@@ -16,6 +18,7 @@ type AuthContextType = {
   signup: (username: string, email: string, password: string) => Promise<void>
   logout: () => void
   authToken: string
+  role:String,
   setAuthToken: React.Dispatch<React.SetStateAction<string>>
 }
 
@@ -25,12 +28,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null)
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [authToken, setAuthToken] = useState('')
+  const [role, setUserRole] = useState('')
+  const router = useRouter()
+
 
   useEffect(() => {
     const storedUser = sessionStorage.getItem('user')
     const storedToken = sessionStorage.getItem('token')
     if (storedUser && storedToken) {
-      setUser(JSON.parse(storedUser))
+      const parsedUser = JSON.parse(storedUser)
+      setUser(parsedUser)
+      setUserRole(parsedUser?.role ?? null)
       setAuthToken(storedToken)
       setIsLoggedIn(true)
     }
@@ -40,13 +48,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const response = await apiLogin(email, password)
       setUser(response)
-      console.log("Response",response)
       sessionStorage.setItem('user', JSON.stringify(response))
       sessionStorage.setItem('token', response.accessToken)
-      console.log(response.accessToken)
-      console.log("SavedToken",sessionStorage.getItem('token'));
-
       setAuthToken(response.accessToken)
+      setUserRole(response.role)
       setIsLoggedIn(true)
     } catch (error) {
       console.error('Login failed:', error)
@@ -57,11 +62,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signup = async (username: string, email: string, password: string) => {
     try {
       const response = await apiRegister(username, email, password)
+      console.log(response);
       setUser(response)
       sessionStorage.setItem('user', JSON.stringify(response))
       sessionStorage.setItem('token', response.accessToken)
       setAuthToken(response.accessToken)
+      setUserRole(response.role)
       setIsLoggedIn(true)
+      if(isLoggedIn){
+        if(role === 'admin'){
+          router.push('/admin')
+        }else{
+          router.push('/')
+        }
+      }else{
+        console.error('Signup failed:')
+      }
     } catch (error) {
       console.error('Signup failed:', error)
       throw error
@@ -77,7 +93,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }
 
   return (
-    <AuthContext.Provider value={{ user, isLoggedIn, login, signup, logout, authToken, setAuthToken }}>
+    <AuthContext.Provider value={{ user, isLoggedIn, login, signup, logout, authToken, role, setAuthToken }}>
       {children}
     </AuthContext.Provider>
   )
