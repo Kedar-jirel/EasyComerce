@@ -67,7 +67,6 @@ export default function AdminBannerList({onEdit}:AdminProductsProps) {
   const indexOfLastProduct = currentPage * bannerPerPage;
   const indexOfFirstProduct = indexOfLastProduct - bannerPerPage;
   const currentProducts = banner.slice(indexOfFirstProduct, indexOfLastProduct);
-
   const totalPages = Math.ceil(banner.length / bannerPerPage);
 
 
