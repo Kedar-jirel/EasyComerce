@@ -4,6 +4,8 @@ import { Product, updateProduct } from '../store/productsSlice';
 import { Banner } from '../store/bannerSlice';
 import { User } from '../store/usersSlice';
 import { stat } from 'fs';
+import { ImageSlider } from '../store/imageSliderSlice';
+import { OrderDetail } from '../store/checkoutSlice';
 
 
 // Define generic API response class
@@ -95,8 +97,8 @@ export const getCart = async (): Promise<Cart> => {
   return data;
 };
 
-export const getOrders = async (): Promise<Cart[]> => {
-  const response = await api.get('/cart/orders');
+export const getOrders = async (type : string): Promise<OrderDetail[]> => {
+  const response = await api.post('/cart/orders', {type});
   const {status, message, data} = response.data;
   return data;
 };
@@ -157,9 +159,28 @@ export const setAuthToken = (token: string) => {
 };
 
 
+
+export const addUpdateSlider = async (slider: ImageSlider): Promise<ImageSlider> => {
+  let endPoint = '';
+  if(slider.id){
+    endPoint = `/sliders/update/${slider.id}`;
+  }else{
+    endPoint = `/sliders/add`;
+  }
+  const response = await api.post(endPoint,slider);
+  const {status, message, data} = response.data;
+  return data;
+};
+
 export const getImageSliders = async (category:string): Promise<any[]> => {
   const response = await api.post(`/sliders`, {category});
   const {status, message, data} = response.data;
+  return data;
+};
+
+export const apiDeleteSlider = async(id: string): Promise<Product> => {
+  const response = await api.delete(`/sliders/${id}`);
+  const { status, message, data } = response.data;
   return data;
 };
 
@@ -212,5 +233,13 @@ export const getUsers = async (): Promise<User[]> => {
   const response = await api.get('/users');
   return response.data;
 };
+
+
+export const checkOutOrder = async (order: OrderDetail): Promise<OrderDetail> => {
+  const response = await api.post('/cart/checkoutOrder',order);
+  const {status, message, data} = response.data;
+  return data;
+};
+
 
 

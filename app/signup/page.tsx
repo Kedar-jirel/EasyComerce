@@ -47,15 +47,6 @@ export default function Signup() {
 
     try {
       await signup(formData.username, formData.email, formData.password)
-      console.log("Reachedahreasdfsaf");
-      console.log(isLoggedIn);
-      if(isLoggedIn){
-        // if(role === 'admin'){
-        //   router.push('/admin')
-        // }else{
-        //   router.push('/admin')
-        // }
-      }
     } catch (err) {
       setError('Failed to create an account')
     }

@@ -10,6 +10,7 @@ interface OrderProps {
 }
 
 export default function AllOrders({ type }: OrderProps) {
+  
   const orders = useSelector((state: RootState) => state.orders.orders);
   const status = useSelector((state: RootState) => state.cart.status);
   const error = useSelector((state: RootState) => state.cart.error);
@@ -46,8 +47,8 @@ export default function AllOrders({ type }: OrderProps) {
 
   useEffect(() => {
     // Fetch all carts on component mount
-    dispatch(fetchAllOrders());
-  }, [dispatch]);
+    dispatch(fetchAllOrders(type));
+  }, [type]);
 
   if (status === "loading") {
     return <div>Loading....</div>;
@@ -94,13 +95,13 @@ export default function AllOrders({ type }: OrderProps) {
       <table className="w-full text-left table-auto border-collapse border border-gray-200">
         <thead className="bg-gray-100">
           <tr>
-          <th className="px-4 py-2 border border-gray-300">Customer Name</th>
+          <th className="px-4 py-2 border border-gray-300">Order Id</th>
             <th className="px-4 py-2 border border-gray-300">Date</th>
-            <th className="px-4 py-2 border border-gray-300">Contact No</th>
+            <th className="px-4 py-2 border border-gray-300">Customer Name</th>
             <th className="px-4 py-2 border border-gray-300">Address</th>
+            <th className="px-4 py-2 border border-gray-300">Contact</th>
             <th className="px-4 py-2 border border-gray-300">Status</th>
-            <th className="px-4 py-2 border border-gray-300">Quantity</th>
-            <th className="px-4 py-2 border border-gray-300">Total</th>
+            <th className="px-4 py-2 border border-gray-300">Total($)</th>
             <th className="px-4 py-2 border border-gray-300">
             </th>
           </tr>
@@ -119,8 +120,11 @@ export default function AllOrders({ type }: OrderProps) {
                 <td className="px-4 py-2 border border-gray-300">
                   {new Date().toLocaleDateString()}
                 </td>
-                <td className="px-4 py-2 border border-gray-300">{item.user.username}</td>
-                <td className="px-4 py-2 border border-gray-300">{item.id}</td>
+                <td className="px-4 py-2 border border-gray-300">{item.user?.username}</td>
+                <td className="px-4 py-2 border border-gray-300">{item?.shippingDetails?.address}</td>
+                <td className="px-4 py-2 border border-gray-300">
+                  {item?.shippingDetails?.contactNumber}
+                </td>
                 <td className="px-4 py-2 border border-gray-300">
                   <span
                     className={`px-2 py-1 text-xs rounded-lg ${
@@ -129,21 +133,10 @@ export default function AllOrders({ type }: OrderProps) {
                         : "bg-red-100 text-red-700"
                     }`}
                   >
-                    {3000}
+                    {"Completed"}
                   </span>
                 </td>
-                <td className="px-4 py-2 border border-gray-300">
-                  <span
-                    className={`px-2 py-1 text-xs rounded-lg ${
-                      (1===1)
-                        ? "bg-yellow-100 text-yellow-700"
-                        : "bg-purple-100 text-purple-700"
-                    }`}
-                  >
-                    {}
-                  </span>
-                </td>
-                <td className="px-4 py-2 border border-gray-300">{}</td>
+                <td className="px-4 py-2 border border-gray-300">{item?.priceDetails?.totalPrice}</td>
                 <td className="px-4 py-2 border border-gray-300">
                 <button
                           onClick={() => {
@@ -173,8 +166,7 @@ export default function AllOrders({ type }: OrderProps) {
                     <button
                       key={index}
                       onClick={() => handlePageChange(index + 1)}
-                      className={`px-4 py-2 rounded ${currentPage === index + 1 ? 'bg-blue-500 text-white' : 'bg-gray-200'}`}
-                    >
+                      className={`px-4 py-2 rounded ${currentPage === index + 1 ? 'bg-blue-500 text-white' : 'bg-gray-200'}`}>
                       {index + 1}
                     </button>
                   ))}

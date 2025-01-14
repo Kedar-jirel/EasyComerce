@@ -53,7 +53,6 @@ export default function ProductDetails() {
   const handleAddToCart = () => {
     if (isLoggedIn) {
       dispatch(addItemToCart({ productId: product.id!, quantity }))
-      alert(`Added ${quantity} ${product.name}(s) to cart!`)
     } else {
       router.push(`/login?redirect=/product/${productId}&action=addToCart`)
     }

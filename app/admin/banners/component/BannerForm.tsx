@@ -17,6 +17,7 @@ interface BannerFormProps{
 }
 
 export default function BannerForm({initialBanner}:BannerFormProps) {
+  
   const dispatch = useDispatch<AppDispatch>();
 
 
@@ -97,31 +98,35 @@ export default function BannerForm({initialBanner}:BannerFormProps) {
 
   
 
- const handleSubmit = (e: React.FormEvent) => {
+ const handleSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
-    
-      // Validation: Ensure all required fields are filled
-      if (!banner?.title?.trim() || !banner?.description?.trim() || !banner?.image?.trim()) {
-        alert("Please fill in all required fields: Title, Description, and Image.");
-        return;
-      }
-    
-      // Dispatch the action to add he banner
-      dispatch(addBanner(banner));
-    
-      // Reset the form
+           if (!banner?.title?.trim() || !banner?.description?.trim() || !banner?.image?.trim()) {
+          alert("Please fill in all required fields: Title, Description, and Image.");
+           return;
+    }
+    setIsSubmitting(true);
+     try {
+      // Dispatch the action to add the product to the Redux store
+      await dispatch(addBanner(banner)).unwrap();
       setBanner({
         id: "",
         title: "",
         description: "",
         image: "",
       });
-      // Fetch banners by category (default: "All")
       dispatch(fetchBannersByCategory("All"));
+    } catch (error) {
+      alert("Failed to add banner: ");
+    } finally {
+      setIsSubmitting(false);
+    }
+      // Reset the form
+    
+      
     };
   
   return (
-         <div className="w-1/3 bg-white rounded-lg shadow p-6">
+         <div className="w-1/3 bg-white p-6 rounded-[6px]">
         <h2 className="text-2xl font-semibold mb-6">{title}</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -129,10 +134,11 @@ export default function BannerForm({initialBanner}:BannerFormProps) {
               Title
             </label>
             <Input
+            className='rounded-[6px]'
               type="text"
               id="title"
               name="title"
-              value={banner?.title}
+              value={banner.title}
               onChange={handleChange}
               required
             />
@@ -142,6 +148,7 @@ export default function BannerForm({initialBanner}:BannerFormProps) {
               Description
             </label>
             <Input
+            className='rounded-[6px]'
               type="text"
               id="description"
               name="description"
@@ -155,12 +162,13 @@ export default function BannerForm({initialBanner}:BannerFormProps) {
               Category
             </label>
             <select
+            
               id="category"
               name="category"
               value={banner.category}
               onChange={handleInputChange}
               required
-              className="w-full p-2 border border-gray-300 rounded">
+              className="w-full p-2 border border-gray-300 rounded-[6px]">
               <option value="" disabled>Select a category</option>
               {categories.map((category, index) => (
                 <option key={index} value={category}>
@@ -176,6 +184,7 @@ export default function BannerForm({initialBanner}:BannerFormProps) {
               Image
             </label>
             <Input
+            className='rounded-[6px]'
               type="text"
               id="image"
               name="image"
@@ -215,18 +224,18 @@ export default function BannerForm({initialBanner}:BannerFormProps) {
 </div>
 
 <div className="flex space-x-4">
-<Button
+          <Button
             type="button"
             onClick={handleCancel}
-            className="w-48 bg-gray-400 hover:bg-gray-500 text-white"
-          >
+            className="w-48 bg-gray-400 hover:bg-gray-500 text-white rounded-[6px]"
+           >
             Cancel
           </Button>
           <Button 
               onClick={handleSubmit}
               type="submit" 
               disabled={isSubmitting}
-              className={`w-48 bg-blue-600 hover:bg-blue-700 text-white`}>
+              className={`w-48 bg-blue-600 hover:bg-blue-700 text-white rounded-[6px]`}>
                 {isSubmitting ? "Adding..." : title}
             </Button>
             </div>

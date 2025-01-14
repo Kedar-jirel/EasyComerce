@@ -32,7 +32,6 @@ export default function AdminBannerList({onEdit}:AdminProductsProps) {
         dispatch(deleteBanner(id))
           .unwrap()
           .then(() => {
-            alert("Product deleted successfully!");
             dispatch(fetchBannersByCategory("All"));
           })
           .catch((err: Error) => alert("Failed to delete product: " + err.message));
@@ -71,8 +70,8 @@ export default function AdminBannerList({onEdit}:AdminProductsProps) {
 
 
   return (
-      <div className="w-2/3 bg-white rounded-lg shadow p-6 ">
-        <h2 className="text-2xl font-semibold mb-6">Product List</h2>
+      <div className="w-2/3 bg-white  p-6  rounded-[6px]">
+        <h2 className="text-2xl font-semibold mb-6">Banner List</h2>
         <div className="space-y-4">
           {banner.length === 0 ? (
             <p>No products found matching your search criteria.</p>

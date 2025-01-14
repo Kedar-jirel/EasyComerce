@@ -12,7 +12,6 @@ export default function AdminLayout({
   children: React.ReactNode
 }) {
   
-  console.log("ReachedHere");
   return (
     <div className="flex h-screen bg-gray-100">
       <AdminSidebar />

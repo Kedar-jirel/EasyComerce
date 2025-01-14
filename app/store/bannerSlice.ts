@@ -2,11 +2,11 @@ import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { getBannerByCategory , addUpdateBanner, apiDeleteProduct, apiDeleteBanner} from '../services/api';
 
 export interface Banner {
-  id: "";
-  image: string;
-  title: string;
+  id?: "";
+  image?: string;
+  title?: string;
   category?: string
-  description: string;
+  description?: string;
 }
 
 interface BannerState {
@@ -30,13 +30,6 @@ export const fetchBannersByCategory = createAsyncThunk(
   }
 );
 
-export const fetAllBanner = createAsyncThunk(
-  'banner/fetchByCategory',
-    async () => {
-      const response = await getBannerByCategory("All");
-      return response;
-    }
-  );
 
 export const addBanner = createAsyncThunk(
   'banner/addBanner',
@@ -48,7 +41,7 @@ export const addBanner = createAsyncThunk(
 
 
 export const deleteBanner = createAsyncThunk(
-  'products/deleteProduct',
+  'banner/deleteBanner',
   async (id: string, { rejectWithValue }) => {
       await apiDeleteBanner(id);
       return id;

@@ -1,10 +1,12 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { getOrders} from '../services/api';
 import { Cart } from './cartSlice';
+import { Order } from '@stripe/stripe-js';
+import { OrderDetail } from './checkoutSlice';
 
 
 interface CartState {
-  orders: Cart[];
+  orders: OrderDetail[];
   status: 'loading' | 'succeeded' | 'failed';
   error: string | null;
 }
@@ -15,8 +17,8 @@ const initialState: CartState = {
   error: null,
 };
 
-export const fetchAllOrders = createAsyncThunk('cart/fetchCart', async () => {
-  const cart = await getOrders();
+export const fetchAllOrders = createAsyncThunk('cart/fetchOrder', async (status:string) => {
+  const cart = await getOrders(status);
   return cart;
 });
 
@@ -38,7 +40,7 @@ export const orderSlice = createSlice({
       })
       .addCase(fetchAllOrders.fulfilled, (state, action) => {
         state.status = 'succeeded';
-        // state.orders = [...action.payload]; // Ensures Immer compatibility
+        state.orders = [...action.payload]; // Ensures Immer compatibility
       })
       .addCase(fetchAllOrders.rejected, (state, action) => {
         state.status = 'failed';

@@ -11,6 +11,8 @@ import cartReducer from './cartSlice'
 import bannerReducer from './bannerSlice'
 import usersReducer from './usersSlice'
 import ordersReducer from './orderSlice'
+import checkoutReducer from './checkoutSlice'
+
 
 
 
@@ -54,6 +56,8 @@ export const store = configureStore({
     banner: bannerReducer,
     users: usersReducer,
     orders: ordersReducer,
+    checkout: checkoutReducer,
+
   },
   preloadedState: {
     cart: loadState(),

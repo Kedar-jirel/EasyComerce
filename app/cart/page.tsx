@@ -11,6 +11,7 @@ import { removeItemFromCart, updateItemInCart, fetchAllCarts } from '../store/ca
 import Shimmer from '../components/Shimmer'
 import CartItem from './item/cartItem'
 import Header from '../components/Header'
+import CheckoutWarningDialog from '../components/CheckoutWarningDialog'
 
 export default function Cart() {
   const cart = useSelector((state: RootState) => state.cart);
@@ -112,7 +113,7 @@ export default function Cart() {
             <div className="mt-8"> 
               <p className="text-xl font-semibold">Total: ${totalPrice.toFixed(2)}</p>
               <Link href="/checkout">
-                <Button className="mt-4 w-48 bg-blue-600 hover:bg-blue-700 text-white">
+                <Button className="mt-4 w-48 bg-blue-600 hover:bg-blue-700 text-white rounded-[6px]">
                   Proceed to Checkout
                 </Button>
               </Link>

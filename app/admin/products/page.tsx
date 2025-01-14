@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
-import { createProduct, fetchProducts,updateProduct, deleteProduct, Product } from "@/app/store/productsSlice";
+import { createProduct, fetchProducts, deleteProduct, Product } from "@/app/store/productsSlice";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -19,13 +19,15 @@ export default function AdminProducts() {
   const products = useSelector((state: RootState) => state.products.list);
   const status = useSelector((state: RootState) => state.products.status);
   const error = useSelector((state: RootState) => state.products.error);
-  const [title, setButtonTitle] = useState<String>("Add New Banner");
+  const [title, setButtonTitle] = useState<String>("Add New Product");
   const [product, setProduct] = useState<Product>({
     name: "",
     price: 0,
     description: "",
     category: "",
     image: "",
+    trending: false,
+    foryou: false
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -34,6 +36,7 @@ export default function AdminProducts() {
 
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    console.log("ReachedHere");
     const { name, value } = e.target;
     const checked = (e.target as HTMLInputElement).checked;
     const type = (e.target as HTMLInputElement).type;
@@ -44,6 +47,7 @@ export default function AdminProducts() {
   };
 
   const handleCheckboxChange = (name: string, checked: boolean) => {
+
     setProduct((prev) => ({
       ...prev,
       [name]: checked,
@@ -65,6 +69,7 @@ export default function AdminProducts() {
   };
 
   const handleEdit = (product: Product) => {
+    console.log(product);
     setProduct(product);
     setButtonTitle("Update Product")
   };
@@ -75,7 +80,6 @@ export default function AdminProducts() {
       dispatch(deleteProduct(productId))
         .unwrap()
         .then(() => {
-          alert("Product deleted successfully!");
           dispatch(fetchProducts());
         })
         .catch((err: Error) => alert("Failed to delete product: " + err.message));
@@ -107,8 +111,9 @@ export default function AdminProducts() {
         description: "",
         category: "",
         image: "",
+        trending:false,
+        foryou: false
       });
-      alert("Product added successfully!");
       dispatch(fetchProducts());
     } catch (error) {
       alert("Failed to add product: ");
@@ -155,7 +160,7 @@ export default function AdminProducts() {
   return (
     <div className="flex gap-6 p-6">
       {/* Add Product Form */}
-      <div className="w-1/3 bg-white rounded-lg shadow p-6">
+      <div className="w-1/3 bg-white rounded-[6px]  p-6">
         <h2 className="text-2xl font-semibold mb-6">{title}</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -163,6 +168,7 @@ export default function AdminProducts() {
               Product Name
             </label>
             <Input
+            className="rounded-[4px]"
               type="text"
               id="name"
               name="name"
@@ -176,6 +182,7 @@ export default function AdminProducts() {
               Price
             </label>
             <Input
+              className="rounded-[4px]"
               type="number"
               id="price"
               name="price"
@@ -189,6 +196,7 @@ export default function AdminProducts() {
               Description
             </label>
             <Input
+              className="rounded-[4px]"
               type="text"
               id="description"
               name="description"
@@ -207,7 +215,7 @@ export default function AdminProducts() {
               value={product.category}
               onChange={handleChange}
               required
-              className="w-full p-2 border border-gray-300 rounded"
+              className="w-full p-2 border border-gray-300 rounded-[4px]"
             >
               <option value="" disabled>Select a category</option>
               {categories.map((category, index) => (
@@ -222,6 +230,7 @@ export default function AdminProducts() {
               Image
             </label>
             <Input
+              // className="rounded-[4px]"
               type="text"
               id="image"
               name="image"
@@ -260,35 +269,29 @@ export default function AdminProducts() {
           />
         </div>
           </div> */}
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              id="isTrending"
-              name="isTrending"
-              checked={product.trending}
-              onCheckedChange={(checked) =>
-                handleCheckboxChange("isTrending", checked as boolean)
-              }
-            />
-            <label htmlFor="isTrending">Trending Product</label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              id="isForYou"
-              name="isForYou"
-              checked={product.foryou}
-              onCheckedChange={(checked) =>
-                handleCheckboxChange("isForYou", checked as boolean)
-              }
-            />
-            <label htmlFor="isForYou">For You Product</label>
-          </div>
-
-
+         <div className="flex items-center space-x-2">
+  <Checkbox
+    id="isTrending"
+    name="isTrending"
+    checked={product.trending ?? false}
+    onCheckedChange={(checked) => handleCheckboxChange("trending", !!checked)}
+  />
+  <label htmlFor="isTrending">Trending Product</label>
+</div>
+<div className="flex items-center space-x-2">
+  <Checkbox
+    id="isForYou"
+    name="isForYou"
+    checked={product.foryou ?? false}
+    onCheckedChange={(checked) => handleCheckboxChange("foryou", !!checked)}
+  />
+  <label htmlFor="isForYou">For You Product</label>
+</div>
           <div className="flex space-x-4">
        <Button
             type="button"
             onClick={handleCancel}
-            className="w-48 bg-gray-400 hover:bg-gray-500 text-white"
+            className="w-48 bg-gray-400 hover:bg-gray-500 text-white rounded-[6px]"
           >
             Cancel
           </Button>
@@ -296,7 +299,7 @@ export default function AdminProducts() {
               onClick={handleSubmit}
               type="submit" 
               disabled={isSubmitting}
-              className={`w-48 bg-blue-600 hover:bg-blue-700 text-white`}>
+              className={`w-48 bg-blue-600 hover:bg-blue-700 text-white rounded-[6px]`}>
                 {isSubmitting ? "Adding..." : title}
             </Button>
             </div>
@@ -304,7 +307,7 @@ export default function AdminProducts() {
       </div>
 
       {/* Product List with Pagination */}
-      <div className="w-2/3 bg-white rounded-lg shadow p-6">
+      <div className="w-2/3 bg-white rounded-[6px] p-6">
         <h2 className="text-2xl font-semibold mb-6">Product List</h2>
         <div className="space-y-4">
           {products.length === 0 ? (

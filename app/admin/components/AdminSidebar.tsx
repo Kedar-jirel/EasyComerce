@@ -7,16 +7,18 @@ const navItems = [
   { 
     label: 'Overview',
     items: [
-      { href: '/admin', icon: BarChart2, label: 'Summary' },
-      { href: '/admin/custom', icon: Filter, label: 'Custom view' },
+      { href: '/admin', icon: BarChart2, label: 'Summary' }
+      // { href: '/admin/custom', icon: Filter, label: 'Custom view' },
     ]
   },
   {
     label: 'Store',
     items: [
-      { href: '/admin/messages', icon: Mail, label: 'Messages', badge: 2 },
       { href: '/admin/products', icon: ShoppingBag, label: 'Products' },
       { href: '/admin/banners', icon: Image, label: 'Banners' },
+      { href: '/admin/slider', icon: Image, label: 'Sliders' },
+      // { href: '/admin/messages', icon: Mail, label: 'Messages', badge: 2 },
+      
     ]
   },
   {
@@ -29,8 +31,8 @@ const navItems = [
   {
     label: 'Users & Permissions',
     items: [
-      { href: '/admin/customers', icon: Users, label: 'Customers' },
-      { href: '/admin/register', icon: UserPlus, label: 'Users' },
+      { href: '/admin/customer', icon: Users, label: 'Customers' },
+      { href: '/admin/users', icon: UserPlus, label: 'Users' },
     ]
   },
   {
@@ -45,8 +47,15 @@ export default function AdminSidebar() {
   return (
     <aside className="bg-[#1C1C1C] text-gray-400 w-64 min-h-screen p-4">
       <div className="flex items-center gap-2 px-2 mb-8">
-        <div className="text-2xl font-bold text-white">@</div>
-        <div className="text-white">Your Company</div>
+        <div className="text-2xl font-bold text-white">
+        <img
+              src="/logo.png?height=32&width=32&text=Logo"
+              alt="Brickshare logo"
+              width={32}
+              height={32}
+            />
+        </div>
+        <div className="text-white">EazyCommerce</div>
       </div>
       <nav>
         {navItems.map((group, idx) => (
@@ -63,11 +72,11 @@ export default function AdminSidebar() {
                   >
                     <item.icon className="h-5 w-5" />
                     <span>{item.label}</span>
-                    {item.badge && (
+                    {/* {item.badge && (
                       <span className="ml-auto bg-gray-700 text-xs px-2 py-0.5 rounded-full">
                         {item.badge}
                       </span>
-                    )}
+                    )} */}
                   </Link>
                 </li>
               ))}

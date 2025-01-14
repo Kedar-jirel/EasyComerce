@@ -1,161 +1,236 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { Elements } from '@stripe/react-stripe-js'
 import { loadStripe } from '@stripe/stripe-js'
 import Footer from '../components/Footer'
+import { useSelector, useDispatch } from 'react-redux'
+import { RootState, AppDispatch } from '../store/store'
+import { clearCart, fetchAllCarts } from '../store/cartSlice'
+import { processCheckout, resetCheckoutStatus } from '../store/checkoutSlice'
 import { StripePaymentForm } from '../components/StripePaymentForm'
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { useSelector } from 'react-redux'
-import { RootState } from '../store/store'
+import CheckoutWarningDialog from '../components/CheckoutWarningDialog'
+import { toast } from 'sonner'
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
 export default function Checkout() {
   const router = useRouter()
-  const cart = useSelector((state: RootState) => state.cart);
-
-
-  // const { cart, clearCart } = useCart()
+  const dispatch = useDispatch<AppDispatch>()
+  const cart = useSelector((state: RootState) => state.cart.cart)
+  const { status: checkoutStatus, error: checkoutError } = useSelector((state: RootState) => state.checkout)
   const [shippingInfo, setShippingInfo] = useState({
     fullName: '',
     address: '',
     city: '',
     country: '',
     postalCode: '',
-  })
+    contactNumber: '',
+  });
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'cash'>('card')
+  const [isWarningOpen, setIsWarningOpen] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  let  subtotal = 0;
-  
 
-  if (Array.isArray(cart.cart?.items) && cart.cart.items.length > 0) {
-    subtotal = cart.cart.items.reduce((total, item) => {
-        if (item && typeof item.product.price === 'number' && typeof item.quantity === 'number') {
-            return total + item.product.price * item.quantity;
-        }
-        return total; // Skip invalid items
-    }, 0);
-} else {
-    console.log('Cart is empty, undefined, or not an array.');
-}
-  
+  const subtotal = cart?.items.reduce((total, item) => total + item.product.price * item.quantity, 0)
   const shippingCharge = 10 // Fixed shipping charge for this example
-  const total = subtotal + shippingCharge
+  const total = (subtotal??0) + shippingCharge
+
+  useEffect(() => {
+    if (checkoutStatus === 'succeeded') {
+      dispatch(clearCart())
+      toast.success('Checkout completed successfully!')
+      router.push('/cart')
+      dispatch(resetCheckoutStatus())
+    }
+    if (checkoutStatus === 'failed') {
+      toast.error(`Checkout failed: ${checkoutError}`)
+      dispatch(resetCheckoutStatus())
+    }
+  }, [checkoutStatus, checkoutError, dispatch, router])
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
     setShippingInfo(prev => ({ ...prev, [name]: value }))
   }
 
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (
+      !shippingInfo.fullName.trim() ||
+      !shippingInfo.contactNumber.trim() ||
+      !shippingInfo.address.trim() ||
+      !shippingInfo.city.trim() ||
+      !shippingInfo.country.trim() ||
+      !shippingInfo.postalCode
+    ) {
+      alert("Please fill out all requireds.");
+      return;
+    }
+    setIsWarningOpen(true);
+  };
+
+  const handlePaymentSuccess = () => {
+    console.log('Payment successful')
+    handleCheckoutConfirm()
+  }
+
+  const handleCheckoutConfirm = async () => {
+    setIsSubmitting(true);
+  
+    try {
+      // Validate shippingInfo and priceDetails before proceeding
+      if (!shippingInfo.fullName || !shippingInfo.address || !shippingInfo.city || !shippingInfo.country) {
+        throw new Error("Shipping details are incomplete. Please fill all fields.");
+      }
+  
+      if (!subtotal || !paymentMethod) {
+        throw new Error("Price details are incomplete. Please check the total price and payment method.");
+      }
+
+      const postalCode = Number(shippingInfo.postalCode);
+      const contactNumber = Number(shippingInfo.contactNumber);
+  
+      if (isNaN(postalCode) || isNaN(contactNumber)) {
+        throw new Error("Postal Code and Contact Number must be valid numbers.");
+      }
+  
+      // Dispatch the processCheckout action
+      await dispatch(
+        processCheckout({
+          cartId: cart?.id,
+          shippingDetails: {
+            fullName: shippingInfo.fullName,
+            address: shippingInfo.address,
+            city: shippingInfo.city,
+            country: shippingInfo.country,
+            postalCode: postalCode,
+            contactNumber: contactNumber,
+          },
+          priceDetails: {
+            totalPrice: subtotal,
+            shippingCharge: shippingCharge,
+            paymentMethod: paymentMethod,
+          },
+        })).unwrap();
+
+      // Reset shippingInfo state
+      setShippingInfo({
+        fullName: '',
+        address: '',
+        city: '',
+        country: '',
+        postalCode: '',
+        contactNumber: '',
+      });
+  
+      // Fetch all carts after successful checkout
+      dispatch(fetchAllCarts());
+    } catch (error) {
+      alert(`Failed to complete checkout: ${error || error}`);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handlePaymentMethodChange = (value: 'card' | 'cash') => {
     setPaymentMethod(value)
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (paymentMethod === 'cash') {
-      // Handle cash on delivery
-      console.log('Order submitted for cash on delivery:', { cart, shippingInfo, total })
-      // clearCart()
-      alert('Thank you for your order! You will pay on delivery.')
-      router.push('/')
-    }
-    // For card payments, the submission is handled in StripePaymentForm
-  }
-
-  const handlePaymentSuccess = () => {
-    console.log('Payment successful')
-    // clearCart()
-    alert('Thank you for your order! Payment successful.')
-    router.push('/')
-  }
-
   return (
     <div className="min-h-screen flex flex-col">
-
       <main className="flex-grow container mx-auto px-4 py-8">
         <Link href="/cart" className="flex items-center text-blue-600 hover:text-blue-800 mb-4">
           <ArrowLeft size={20} className="mr-2" />
           Back to Cart
         </Link>
         <h1 className="text-3xl font-bold mb-8">Checkout</h1>
-        <div className="grid md:grid-cols-2 gap-8">
+           <div className="grid md:grid-cols-2 gap-8">
           <Card>
             <CardHeader>
               <CardTitle>Shipping Information</CardTitle>
             </CardHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
             <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <Label htmlFor="fullName">Full Name</Label>
+              <div>
+              <div>
+                  <Label htmlFor="fullName">Full Name<span className='text-red-500 text-[12px]'>(required)</span></Label>
                   <Input
                     type="text"
                     id="fullName"
                     name="fullName"
-                    className='rounded-[4px]'
                     value={shippingInfo.fullName}
                     onChange={handleInputChange}
                     required
                   />
                 </div>
-                <div>
-                  <Label htmlFor="address">Address</Label>
+                <div className='pt-2'>
+                  <Label htmlFor="contactNumber">Contact Number<span className='text-red-500 text-[12px]'>(required)</span></Label>
+                  <Input
+                    type="tel"
+                    id="contactNumber"
+                    name="contactNumber"
+                    value={shippingInfo.contactNumber}
+                    onChange={handleInputChange}
+                    required
+                  />
+                </div>
+                <div className='pt-2'>
+                  <Label htmlFor="address">Address<span className='text-red-500 text-[12px]'>(required)</span></Label>
                   <Input
                     type="text"
                     id="address"
                     name="address"
-                    className='rounded-[4px]'
                     value={shippingInfo.address}
                     onChange={handleInputChange}
                     required
                   />
                 </div>
-                <div>
-                  <Label htmlFor="city">City</Label>
+                <div className='pt-2'>
+                  <Label htmlFor="city">City<span className='text-red-500 text-[12px]'>(required)</span></Label>
                   <Input
                     type="text"
                     id="city"
                     name="city"
-                    className='rounded-[4px]'
                     value={shippingInfo.city}
                     onChange={handleInputChange}
                     required
                   />
                 </div>
-                <div>
-                  <Label htmlFor="country">Country</Label>
+                <div className='pt-2'>
+                  <Label htmlFor="country">Country<span className='text-red-500 text-[12px]'>(required)</span></Label>
                   <Input
                     type="text"
                     id="country"
                     name="country"
-                    className='rounded-[4px]'
                     value={shippingInfo.country}
                     onChange={handleInputChange}
                     required
                   />
                 </div>
-                <div>
-                  <Label htmlFor="postalCode">Postal Code</Label>
+                <div className='pt-2'>
+                  <Label htmlFor="postalCode">Postal Code<span className='text-red-500 text-[12px]'>(required)</span></Label>
                   <Input
-                    type="text"
+                    type="number"
                     id="postalCode"
                     name="postalCode"
-                    className='rounded-[4px]'
                     value={shippingInfo.postalCode}
                     onChange={handleInputChange}
                     required
                   />
                 </div>
-              </form>
+              </div>
             </CardContent>
+          </form>
           </Card>
           <Card>
             <CardHeader>
@@ -163,22 +238,17 @@ export default function Checkout() {
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
-              {!cart.cart?.items || cart.cart.items.length === 0  ? (
-          <div>
-          Your cart is empty
-          </div>
-        ) :cart.cart?.items.map((item) => (
+                {cart?.items.map((item) => (
                   <div key={item.product.id} className="flex justify-between">
                     <span>{item.product.name} x {item.quantity}</span>
-                    <span>${(item.product.price * item.quantity).toFixed(2)}
-                    </span>
+                    <span>${(item.product.price * item.quantity).toFixed(2)}</span>
                   </div>
                 ))}
               </div>
               <div className="mt-4 pt-4 border-t">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span>${subtotal.toFixed(2)}</span>
+                  <span>${subtotal?.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Shipping</span>
@@ -204,18 +274,35 @@ export default function Checkout() {
                   </div>
                 </RadioGroup>
               </div>
-              {paymentMethod === 'card' ? (
+              {/* {paymentMethod === 'card' ? (
                 <Elements stripe={stripePromise}>
-                  <StripePaymentForm amount={total} onSuccess={handlePaymentSuccess} />
+                  <StripePaymentForm
+                    amount={total}
+                    onSuccess={handlePaymentSuccess}
+                    onProceed={handleSubmit}
+                  />
                 </Elements>
-              ) : (
-                <Button className="mt-4  bg-blue-600 hover:bg-blue-700 text-white rounded-[6px] px-10" onClick={handleSubmit}>Place Order (Cash on Delivery)</Button>
-              )}
+              ) : ( */}
+                 <Button 
+              onClick={handleSubmit}
+              type="submit" 
+              disabled={isSubmitting}
+              className={`w-48 bg-blue-600 hover:bg-blue-700 text-white rounded-[6px]`}>
+                {isSubmitting ? "Processing..." : "Proceed Order"}
+            </Button>
+              {/* // )} */}
             </CardFooter>
           </Card>
         </div>
+      
       </main>
       <Footer />
+      <CheckoutWarningDialog
+        open={isWarningOpen}
+        onOpenChange={setIsWarningOpen}
+        onConfirm={handleCheckoutConfirm}
+        onDismiss={() => setIsWarningOpen(false)}
+      />
     </div>
   )
 }

@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/button"
 interface StripePaymentFormProps {
   amount: number;
   onSuccess: () => void;
+  onProceed: () => void;
 }
 
-export function StripePaymentForm({ amount, onSuccess }: StripePaymentFormProps) {
+export function StripePaymentForm({ amount, onSuccess, onProceed }: StripePaymentFormProps) {
   const stripe = useStripe();
   const elements = useElements();
   const [error, setError] = useState<string | null>(null);
@@ -53,8 +54,13 @@ export function StripePaymentForm({ amount, onSuccess }: StripePaymentFormProps)
     <form onSubmit={handleSubmit}>
       <CardElement />
       {error && <div className="text-red-500 mt-2">{error}</div>}
-      <Button type="submit" disabled={!stripe || processing} className="mt-4">
-        {processing ? 'Processing...' : 'Pay'}
+      <Button
+        type="button"
+        onClick={onProceed}
+        disabled={!stripe || processing}
+        className="mt-4 w-full"
+      >
+        Proceed Order
       </Button>
     </form>
   );

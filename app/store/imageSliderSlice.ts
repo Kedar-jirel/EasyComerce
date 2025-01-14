@@ -1,8 +1,8 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { getImageSliders } from '../services/api';
+import { addUpdateSlider, apiDeleteSlider, getImageSliders } from '../services/api';
 
-interface ImageSlider {
-  id: number;
+export interface ImageSlider {
+  id: string;
   imageUrl: string;
   category: string;
 }
@@ -19,10 +19,30 @@ const initialState: ImageSliderState = {
   error: null,
 };
 
+
+export const addSlider = createAsyncThunk(
+  'slider/addSlider',
+  async (sliderData: ImageSlider) => {
+    const response = await addUpdateSlider(sliderData);
+    return  response;
+  }
+);
+
 export const fetchImageSliders = createAsyncThunk('imageSliders/fetchImageSliders', async (category:string) => {
   const response = await getImageSliders(category);
   return response;
 });
+
+
+export const deleteSlider = createAsyncThunk(
+  'imageSliders/deleteSlider',
+  async (id: string, { rejectWithValue }) => {
+      await apiDeleteSlider(id);
+      return id;
+  }
+);
+
+
 
 const imageSliderSlice = createSlice({
   name: 'imageSliders',
@@ -34,6 +54,7 @@ const imageSliderSlice = createSlice({
         state.status = 'loading';
       })
       .addCase(fetchImageSliders.fulfilled, (state, action: PayloadAction<ImageSlider[]>) => {
+        console.log("ReachedHereSliderFulfilled");
         state.status = 'succeeded';
         state.sliders = action.payload;
       })
