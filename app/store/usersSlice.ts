@@ -2,7 +2,7 @@ import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit'
 import { getUsers } from '../services/api'
 
 export interface User {
-  id: number
+  id: string
   username: string
   email: string
   role: string

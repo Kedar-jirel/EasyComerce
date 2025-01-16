@@ -98,7 +98,7 @@ export const getCart = async (): Promise<Cart> => {
 };
 
 export const getOrders = async (type : string): Promise<OrderDetail[]> => {
-  const response = await api.post('/cart/orders', {type});
+  const response = await api.post('/orders', {type});
   const {status, message, data} = response.data;
   return data;
 };
@@ -240,6 +240,15 @@ export const checkOutOrder = async (order: OrderDetail): Promise<OrderDetail> =>
   const {status, message, data} = response.data;
   return data;
 };
+
+
+export const updateOrderStatus = async (orderId: string, status_type: string): Promise<any> => {
+  const response = await api.put(`/orders/${orderId}`, { status_type });
+   const {status, message, data} = response.data;
+   return data;
+};
+
+export default api;
 
 
 

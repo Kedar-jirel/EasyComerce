@@ -64,7 +64,6 @@ export default function ImageSlider({ category }:ImageSliderProps) {
   const { sliders, status } = useSelector((state: RootState) => state.imageSliders)
   const dispatch = useDispatch<AppDispatch>()
 
-  console.log(category);
 
   useEffect(() => {
     dispatch(fetchImageSliders(category))

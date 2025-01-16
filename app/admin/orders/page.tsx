@@ -10,8 +10,7 @@ import AllOrders from "./tab/all/page";
 export default function AdminOrders() {
 
   const [activeTab, setActiveTab] = useState("All");
-
-
+  
   const renderTabContent = () => {
     return <AllOrders type={activeTab} />;
   };
@@ -20,10 +19,9 @@ export default function AdminOrders() {
     <div className="p-6">
         <div className="grid grid-cols-4 gap-4 mb-6">
         {[
-          { title: "Total Revenue", value: "$712,241", change: "4.7%", positive: true },
-          { title: "Total Customers", value: "4,213", change: "3.2%", positive: true },
-          { title: "Total Transactions", value: "563", change: "1.3%", positive: false },
+          { title: "Total Order", value: "$712,241", change: "4.7%", positive: true },
           { title: "Total Products", value: "882", change: "1.2%", positive: true },
+          { title: "Total Customers", value: "4,213", change: "3.2%", positive: true }
         ].map((card, index) => (
           <div key={index} className="p-4 bg-white rounded-[6px]">
             <h3 className="text-sm font-medium text-gray-600">{card.title}</h3>

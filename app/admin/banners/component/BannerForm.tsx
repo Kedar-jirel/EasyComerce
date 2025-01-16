@@ -119,9 +119,7 @@ export default function BannerForm({initialBanner}:BannerFormProps) {
       alert("Failed to add banner: ");
     } finally {
       setIsSubmitting(false);
-    }
-      // Reset the form
-    
+    }    
       
     };
   

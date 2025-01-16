@@ -10,8 +10,6 @@ import { Button } from "@/components/ui/button"
 import { removeItemFromCart, updateItemInCart, fetchAllCarts } from '../store/cartSlice'
 import Shimmer from '../components/Shimmer'
 import CartItem from './item/cartItem'
-import Header from '../components/Header'
-import CheckoutWarningDialog from '../components/CheckoutWarningDialog'
 
 export default function Cart() {
   const cart = useSelector((state: RootState) => state.cart);

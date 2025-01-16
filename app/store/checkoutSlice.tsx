@@ -7,6 +7,7 @@ import { User } from './usersSlice';
 export interface OrderDetail{
     id?: string,
     cartId?: String,
+    status?: String,
     shippingDetails? : ShippingInfo,
     priceDetails?: PriceDetail
     user?: User

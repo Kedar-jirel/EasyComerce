@@ -36,7 +36,6 @@ export default function AdminProducts() {
 
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    console.log("ReachedHere");
     const { name, value } = e.target;
     const checked = (e.target as HTMLInputElement).checked;
     const type = (e.target as HTMLInputElement).type;
