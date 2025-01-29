@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google'
 import { AuthProvider } from './context/AuthContext'
 import ReduxProvider from './provider/ReduxProvider'
 import RootLayoutContent from './components/RootLayoutContent'
+import Header from './components/Header'
 
 const inter = Inter({ subsets: ['latin'] })
 

@@ -91,7 +91,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     sessionStorage.removeItem('token')
     setAuthToken('')
   }
-
+  
   return (
     <AuthContext.Provider value={{ user, isLoggedIn, login, signup, logout, authToken, role, setAuthToken }}>
       {children}

@@ -47,6 +47,9 @@ export default function Login() {
       if(role =='admin'){
         router.push('/admin')
       }else{
+
+        console.log("ReachedHere")
+        console.log(redirect)
         router.push(redirect)
       }
     }

@@ -37,6 +37,7 @@ const usersSlice = createSlice({
       .addCase(fetchUsers.fulfilled, (state, action: PayloadAction<User[]>) => {
         state.status = 'succeeded'
         state.list = action.payload
+        
       })
       .addCase(fetchUsers.rejected, (state, action) => {
         state.status = 'failed'
