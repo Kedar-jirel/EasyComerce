@@ -54,7 +54,6 @@ const imageSliderSlice = createSlice({
         state.status = 'loading';
       })
       .addCase(fetchImageSliders.fulfilled, (state, action: PayloadAction<ImageSlider[]>) => {
-        console.log("ReachedHereSliderFulfilled");
         state.status = 'succeeded';
         state.sliders = action.payload;
       })

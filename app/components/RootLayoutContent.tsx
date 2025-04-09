@@ -15,26 +15,21 @@ export default function RootLayoutContent({ children }: { children: React.ReactN
   useEffect(() => {
     const handleRouting = () => {
       const isAuthPage = pathname === '/login' || pathname === '/signup'
-      const isAdminPage = pathname.startsWith('/admin')
 
       if (!isLoggedIn) {
         if (!isAuthPage) {
-          if(isAdminPage){
-           if(!isLoggedIn){
+          const path = pathname.startsWith('/admin');
+          if(path){
             router.push('/login')
-           }else{
-            router.push('/admin')
-           }
-          }else{
-            router.push('/')
           }
         }
       } else {
         if (user?.role === 'admin') {
-          router.push('/admin')
-        } else {
-          router.push('/')
-        }
+          const isAdminPage = pathname === '/admin';
+          if(isAdminPage){
+            router.push('/admin')
+          }
+        } 
       }
     }
 

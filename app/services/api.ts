@@ -100,6 +100,7 @@ export const getCart = async (): Promise<Cart> => {
 export const getOrders = async (type : string): Promise<OrderDetail[]> => {
   const response = await api.post('/orders', {type});
   const {status, message, data} = response.data;
+  console.log(data);
   return data;
 };
 

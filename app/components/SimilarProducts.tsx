@@ -91,7 +91,7 @@ export default function SimilarProducts({ currentProductId, category }: SimilarP
         >
           {products.map((product) => (
             <Link key={product.id} href={`/product/${product.id}`} className="flex-none w-48 sm:w-56 md:w-64">
-              <div className="border rounded-lg p-4 hover:shadow-lg transition-shadow h-full flex flex-col rounded-[6px]">
+              <div className="border p-4 hover:shadow-lg transition-shadow h-full flex flex-col rounded-[6px]">
                 <div className="relative aspect-square mb-2 flex-shrink-0">
                   <Image 
                     src={product.image} 

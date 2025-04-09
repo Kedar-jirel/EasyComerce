@@ -69,15 +69,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setAuthToken(response.accessToken)
       setUserRole(response.role)
       setIsLoggedIn(true)
-      if(isLoggedIn){
         if(role === 'admin'){
           router.push('/admin')
         }else{
           router.push('/')
         }
-      }else{
-        console.error('Signup failed:')
-      }
     } catch (error) {
       console.error('Signup failed:', error)
       throw error

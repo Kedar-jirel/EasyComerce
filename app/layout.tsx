@@ -8,8 +8,8 @@ import Header from './components/Header'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata = {
-  title: 'Alibaba Clone',
-  description: 'A simple Alibaba clone built with Next.js',
+  title: 'EazyCommerce',
+  description: 'A complete open source project for you e-commerce business',
 }
 
 export default function RootLayout({

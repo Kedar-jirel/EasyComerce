@@ -26,6 +26,7 @@ export default function AdminProducts() {
     description: "",
     category: "",
     image: "",
+    videoId: "",
     trending: false,
     foryou: false
   });
@@ -99,6 +100,7 @@ export default function AdminProducts() {
       alert("Please fill out all required fields.");
       return;
     }
+    
     setIsSubmitting(true);
     try {
       // Dispatch the action to add the product to the Redux store
@@ -110,6 +112,7 @@ export default function AdminProducts() {
         description: "",
         category: "",
         image: "",
+        videoId: "",
         trending:false,
         foryou: false
       });
@@ -192,7 +195,7 @@ export default function AdminProducts() {
           </div>
           <div>
             <label htmlFor="description" className="block mb-1">
-              Description
+              Youtube Video Id
             </label>
             <Input
               className="rounded-[4px]"
@@ -204,7 +207,21 @@ export default function AdminProducts() {
               required
             />
           </div>
-      <div>
+          <div>
+            <label htmlFor="videoId" className="block mb-1">
+              Description
+            </label>
+            <Input
+              className="rounded-[4px]"
+              type="text"
+              id="videoId"
+              name="videoId"
+              value={product.videoId}
+              onChange={handleChange}
+              required
+            />
+          </div>
+           <div>
             <label htmlFor="category" className="block mb-1">
               Category
             </label>

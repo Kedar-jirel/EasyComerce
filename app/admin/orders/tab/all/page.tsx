@@ -2,15 +2,18 @@ import { useEffect, useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchAllOrders, updateOrder } from "@/app/store/orderSlice";
 import { RootState, AppDispatch } from "@/app/store/store";
-import { Eye, ChevronDown, Search } from 'lucide-react';
+import { Eye, ChevronDown, Search, X, StickyNoteIcon as Note, User, Package, CreditCard } from "lucide-react"
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import Image from 'next/image';
+
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { OrderDetail } from "@/app/store/checkoutSlice";
 
 interface OrderProps {
   type: string;
@@ -36,7 +39,12 @@ export default function AllOrders({ type }: OrderProps) {
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentItems = orders?.slice(indexOfFirstItem, indexOfLastItem);
+  const [selectedOrder, setSelectedOrder] = useState<OrderDetail>({});
 
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  
+  const [selectedStatus, setSelectedStatus] = useState<string | undefined>("")
+  const [note, setNote] = useState("")
 
   const totalPages = Math.ceil((orders?.length || 0) / itemsPerPage);
 
@@ -60,6 +68,12 @@ export default function AllOrders({ type }: OrderProps) {
     .catch((err: Error) => alert("Failed to update order status: " + err.message));
     ;
   };
+
+  const handleSaveNote = () => {
+    // Here you would typically make an API call to save the note
+    console.log("Saving note:", note)
+    setNote("") // Clear the note input after saving
+  }
 
   useEffect(() => {
       dispatch(fetchAllOrders(type)); // Replace 'completed' with your desired status
@@ -154,7 +168,7 @@ export default function AllOrders({ type }: OrderProps) {
                 <td className="px-4 py-2 border border-gray-300">
                   {new Date().toLocaleDateString()}
                 </td>
-                <td className="px-4 py-2 border border-gray-300">{item.user?.username}</td>
+                <td className="px-4 py-2 border border-gray-300">{item.cart?.user?.username}</td>
                 <td className="px-4 py-2 border border-gray-300">{item?.shippingDetails?.address}</td>
                 <td className="px-4 py-2 border border-gray-300">
                   {item?.shippingDetails?.contactNumber}
@@ -177,10 +191,8 @@ export default function AllOrders({ type }: OrderProps) {
                 <td className="px-4 py-2 border border-gray-300">{item?.priceDetails?.totalPrice}</td>
                 <td className="px-4 py-2 border border-gray-300">
                 <button
-                          onClick={() => {
-                          }}
-                          className="text-blue-500 hover:text-blue-700"
-                        >
+                     onClick={() => { setSelectedOrder(item!); setIsDrawerOpen(true); }}
+                     className="text-blue-500 hover:text-blue-700">
                           <Eye size={20} />
                         </button>
                 </td>
@@ -214,6 +226,136 @@ export default function AllOrders({ type }: OrderProps) {
             ))
           )}
         </tbody>
+
+        {isDrawerOpen && (
+          <div className="fixed top-0 right-0 w-[800px] h-full bg-white shadow-lg border-l p-6 overflow-y-auto">
+            <button
+              onClick={() => setIsDrawerOpen(false)}
+              className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
+            >
+              <X size={20} />
+            </button>
+            {selectedOrder && (
+              <div className="space-y-6">
+                <div>
+                  <p className="text-sm text-gray-500">Order ID</p>
+                  <p className="text-lg font-medium">#{selectedOrder.id}</p>
+                  <p className="text-sm text-gray-400">
+                    {new Date().toLocaleDateString("en-US", {
+                      weekday: "long",
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })}
+                  </p>
+                  <div className="mt-2">
+                  <div className="py-2">
+                <span  className={`px-2 py-1 text-xs rounded-lg ${
+                      selectedOrder.status === 'New'
+                      ? "bg-blue-100 text-blue-700" // Blue for "New"
+                      : selectedOrder.status === 'On delivery'
+                      ? "bg-yellow-100 text-yellow-700" // Yellow for "On delivery"
+                      : selectedOrder.status === 'Completed'
+                      ? "bg-green-100 text-green-700" // Green for "Completed"
+                      : selectedOrder.status === 'Canceled'
+                      ? "bg-red-100 text-red-700" // Red for "Canceled"
+                     : "bg-gray-100 text-gray-700" // Default for unknown statuses
+                     }`}>
+                    {selectedOrder.status}
+                </span>
+                </div>
+                  </div>
+                </div>
+
+                <div className="flex h-full">
+  <div className="flex-1 border-t border-gray-200 pt-4">
+    <div className="flex items-center mb-2">
+      <div className="bg-[#FF7F6A] p-3 h-11 w-11 rounded-[30px] mr-2">
+      <User className="h-5 w-5 text-white"/>
+      </div>
+      <h3 className="text-lg font-medium">Customer</h3>
+    </div>
+    <p className="text-gray-600">{selectedOrder.cart?.user?.username}</p>
+    <p className="text-gray-600">{selectedOrder.cart?.user?.email}</p>
+    <p className="text-gray-600">{selectedOrder.shippingDetails?.contactNumber}</p>
+  </div>
+  <div className="flex-1 border-t border-gray-200 pt-4">
+    <div className="flex items-center mb-2">
+    <div className="bg-[green] p-3 h-11 w-11 rounded-[30px] mr-2">
+      <Package className="h-5 w-5 text-white mr-2" />
+      </div>
+      <h3 className="text-lg font-medium">Order Info</h3>
+    </div>
+    <p className="text-gray-600">Shipping: Next express</p>
+    <p className="text-gray-600">Payment method: Stripe</p>
+    <p className="text-gray-600">Status: {selectedOrder.status}</p>
+  </div>
+</div>
+
+<div className="border-t border-gray-200 pt-4">
+                  <div className="flex items-center mb-2">
+                  <div className="bg-[blue] p-3 h-11 w-11 rounded-[30px] mr-2">
+                    <CreditCard className="h-5 w-5 text-white" />
+                    </div>
+                    <h3 className="text-lg font-medium">Payment Info</h3>
+                  </div>
+                  <p className="text-gray-600">Master Card **** **** 8765</p>
+                  <p className="text-gray-600">Business name: {selectedOrder.user?.username}</p>
+                  <p className="text-gray-600">{selectedOrder.shippingDetails?.contactNumber}</p>
+                </div>
+        <div className="border-t border-gray-200 pt-4">
+                  <div className="flex items-center mb-2">
+                    <Note className="h-5 w-5 text-red-500 mr-2" />
+                    <h3 className="text-lg font-medium">Notes</h3>
+                  </div>
+                  <textarea
+                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Type some note..."
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    rows={4}
+                  />
+                  <Button
+                    onClick={handleSaveNote}
+                    className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+                  >
+                    Save
+                  </Button>
+                </div>
+                <div className="border-t border-gray-200 pt-4">
+                  <h3 className="text-lg font-medium mb-2">Products</h3>
+                  <table className="w-full border-collapse border border-gray-200">
+                    <thead>
+                      <tr>
+                        <th className="px-4 py-2 border border-gray-300">Name</th>
+                        <th className="px-4 py-2 border border-gray-300">Unit Price</th>
+                        <th className="px-4 py-2 border border-gray-300">Quantity</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(selectedOrder?.cart?.items || []).map((item, index) => (
+                        <tr key={index}>
+                          <td className="px-4 py-2 border border-gray-300 flex items-center">
+                            <Image
+                              src={item.product?.image || "/placeholder.svg"}
+                              width={20}
+                              height={20}
+                              alt={item.product.name}
+                              className="mr-2"
+                            />
+                            {item.product.id}
+                          </td>
+                          <td className="px-4 py-2 border border-gray-300">${item.product.price}</td>
+                          <td className="px-4 py-2 border border-gray-300">{item.quantity}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </table>
 
        {/* Pagination Controls */}

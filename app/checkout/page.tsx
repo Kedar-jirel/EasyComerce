@@ -19,16 +19,19 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import CheckoutWarningDialog from '../components/CheckoutWarningDialog'
 import { toast } from 'sonner'
+import { useAuth } from '../context/AuthContext'
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
 export default function Checkout() {
   const router = useRouter()
+  const { user } = useAuth()
+
   const dispatch = useDispatch<AppDispatch>()
   const cart = useSelector((state: RootState) => state.cart.cart)
   const { status: checkoutStatus, error: checkoutError } = useSelector((state: RootState) => state.checkout)
   const [shippingInfo, setShippingInfo] = useState({
-    fullName: '',
+    fullName: user?.username??"",
     address: '',
     city: '',
     country: '',
@@ -125,7 +128,7 @@ export default function Checkout() {
 
       // Reset shippingInfo state
       setShippingInfo({
-        fullName: '',
+        fullName: user?.username??'',
         address: '',
         city: '',
         country: '',
@@ -165,6 +168,8 @@ export default function Checkout() {
               <div>
                   <Label htmlFor="fullName">Full Name<span className='text-red-500 text-[12px]'>(required)</span></Label>
                   <Input
+                  className='rounded-[4px]'
+                   readOnly = {true}
                     type="text"
                     id="fullName"
                     name="fullName"
@@ -176,6 +181,7 @@ export default function Checkout() {
                 <div className='pt-2'>
                   <Label htmlFor="contactNumber">Contact Number<span className='text-red-500 text-[12px]'>(required)</span></Label>
                   <Input
+                    className='rounded-[4px]'
                     type="tel"
                     id="contactNumber"
                     name="contactNumber"
@@ -187,6 +193,7 @@ export default function Checkout() {
                 <div className='pt-2'>
                   <Label htmlFor="address">Address<span className='text-red-500 text-[12px]'>(required)</span></Label>
                   <Input
+                    className='rounded-[4px]'
                     type="text"
                     id="address"
                     name="address"
@@ -198,6 +205,7 @@ export default function Checkout() {
                 <div className='pt-2'>
                   <Label htmlFor="city">City<span className='text-red-500 text-[12px]'>(required)</span></Label>
                   <Input
+                    className='rounded-[4px]'
                     type="text"
                     id="city"
                     name="city"
@@ -209,6 +217,7 @@ export default function Checkout() {
                 <div className='pt-2'>
                   <Label htmlFor="country">Country<span className='text-red-500 text-[12px]'>(required)</span></Label>
                   <Input
+                    className='rounded-[4px]'
                     type="text"
                     id="country"
                     name="country"
@@ -220,6 +229,7 @@ export default function Checkout() {
                 <div className='pt-2'>
                   <Label htmlFor="postalCode">Postal Code<span className='text-red-500 text-[12px]'>(required)</span></Label>
                   <Input
+                    className='rounded-[4px]'
                     type="number"
                     id="postalCode"
                     name="postalCode"

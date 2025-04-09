@@ -19,6 +19,8 @@ const initialState: CartState = {
 
 export const fetchAllOrders = createAsyncThunk('cart/fetchOrder', async (status:string) => {
   const cart = await getOrders(status);
+  console.log("Crts");
+ console.log(cart)
   return cart;
 });
 
