@@ -79,15 +79,7 @@ export default function PaymentsPage() {
           </Button>
         </div>
       </div>
-
-      <Tabs defaultValue="payments" className="mb-6">
-        <TabsList>
-          <TabsTrigger value="payments">Payments</TabsTrigger>
-          <TabsTrigger value="collected-fees">Collected fees</TabsTrigger>
-          <TabsTrigger value="transfers">Transfers</TabsTrigger>
-        </TabsList>
-      </Tabs>
-
+      
       <div className="grid grid-cols-6 gap-4 mb-6">
         <Card>
           <CardHeader className="p-4">

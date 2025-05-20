@@ -1,9 +1,8 @@
 {
-  "/admin/orders/page": "app/admin/orders/page.js",
-  "/admin/banners/page": "app/admin/banners/page.js",
+  "/login/page": "app/login/page.js",
   "/admin/page": "app/admin/page.js",
+  "/admin/customer/page": "app/admin/customer/page.js",
+  "/admin/orders/page": "app/admin/orders/page.js",
   "/admin/payments/page": "app/admin/payments/page.js",
-  "/admin/users/page": "app/admin/users/page.js",
-  "/admin/products/page": "app/admin/products/page.js",
-  "/admin/customer/page": "app/admin/customer/page.js"
+  "/admin/users/page": "app/admin/users/page.js"
 }
