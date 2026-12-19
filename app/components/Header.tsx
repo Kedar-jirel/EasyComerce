@@ -1,6 +1,6 @@
 'use client'
 
-import { Search, ShoppingCart} from 'lucide-react'
+import { Search, ShoppingCart } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useAuth } from '../context/AuthContext'
@@ -26,20 +26,19 @@ export default function Header() {
   const dispatch = useDispatch<AppDispatch>()
   const router = useRouter()
   const cart = useSelector((state: RootState) => state.cart)
-  const { user,  logout,  isLoggedIn } = useAuth()
+  const { user, logout, isLoggedIn } = useAuth()
   const [showSearch, setShowSearch] = useState(true)
   const pathname = usePathname()
 
-  let cartItemCount = 0;
+  let cartItemCount = 0
   if (Array.isArray(cart.cart?.items) && cart.cart?.items.length > 0) {
-    cartItemCount = cart.cart?.items.reduce((total, item) => {
+    cartItemCount = cart.cart.items.reduce((total, item) => {
       if (typeof item.quantity === 'number') {
-        return total + item.quantity;
+        return total + item.quantity
       }
-      return total;
-    }, 0);
+      return total
+    }, 0)
   }
-
 
   useEffect(() => {
     setShowSearch(pathname === '/')
@@ -62,87 +61,101 @@ export default function Header() {
   }
 
   return (
-<header className="bg-blue-600 text-white p-4 sticky top-0 z-50">
-<div className={`container mx-auto flex items-center ${!showSearch ? 'justify-between' : ''}`}>
-        <div className="flex items-center flex-grow">
-          <Link href="/" className="flex items-center gap-2 mr-4">
+    <header className="bg-brand-navy text-white border-b border-white/10 sticky top-0 z-50">
+      <div className="container mx-auto px-6 h-16 flex items-center justify-between gap-6">
+        <Link href="/" className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
+          <div className="bg-white rounded-lg p-0.5 flex items-center justify-center shrink-0">
             <Image
-              src="/logo.png?height=32&width=32&text=Logo"
-              alt="Brickshare logo"
-              width={32}
-              height={32}
+              src="/assets/aistudio/c4c72ee8-5f15-483b-ae97-ebdfb4b52ee6_cee175d7.png"
+              alt="LogyCommerce logo"
+              width={28}
+              height={28}
+              className="rounded-md object-contain"
             />
-            <span className="text-sm font-semibold font-dancing">EazyCommerce</span>
-          </Link>
-          {showSearch && (
-            <div className="flex-grow relative mx-4">
-              <Input
-                type="text"
-                placeholder="Search..."
-                className="w-full py-2 px-4 pr-10 mx-100 text-gray-800 bg-white border-1 rounded-[6px]"
-                onChange={(e) => dispatch(setSearchQuery(e.target.value))}
-              />
-              <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500" size={20} />
-            </div>
-          )}
-        </div>
-        <div className={`flex items-center space-x-4 ${showSearch ? 'ml-auto' : ''}`}>
-          <Link 
-            href={isLoggedIn ? "/cart" : "/login?redirect=/cart"} 
-            className="hover:text-blue-200 relative px-4" 
+          </div>
+          <span className="font-display text-lg font-bold tracking-tight">
+            Logy<span className="text-brand-gradient">Commerce</span>
+          </span>
+        </Link>
+
+        {showSearch && (
+          <div className="flex-grow max-w-xl relative hidden sm:block">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-slate" size={18} />
+            <Input
+              type="text"
+              placeholder="Search products, categories..."
+              aria-label="Search products"
+              className="w-full h-10 pl-10 pr-4 text-sm text-brand-navy bg-white border-0 rounded-lg focus-visible:ring-2 focus-visible:ring-brand-vermilion"
+              onChange={(e) => dispatch(setSearchQuery(e.target.value))}
+            />
+          </div>
+        )}
+
+        <div className="flex items-center gap-4 shrink-0">
+          <Link
+            href={isLoggedIn ? "/cart" : "/login?redirect=/cart"}
+            className="relative flex items-center justify-center h-10 w-10 rounded-lg text-white/90 hover:text-white hover:bg-white/10 transition-colors"
             onClick={handleIconClick}
+            aria-label="Shopping cart"
           >
-            <ShoppingCart size={24} />
+            <ShoppingCart size={20} />
             {isLoggedIn && cartItemCount > 0 && (
-              <span className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">
+              <span className="absolute -top-0.5 -right-0.5 bg-brand-vermilion text-white font-semibold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[11px] tabular-nums">
                 {cartItemCount}
               </span>
             )}
           </Link>
+
           {isLoggedIn && <NotificationsDropdown />}
+
           {isLoggedIn ? (
-  <DropdownMenu>
-    <DropdownMenuTrigger asChild className="bg-white rounded-[6px]">
-      <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-        <Avatar className="h-8 w-8">
-          <AvatarImage src={"https://github.com/shadcn.png"} alt={user?.username || ""} />
-          <AvatarFallback>{user?.username?.charAt(0) || "U"}</AvatarFallback>
-        </Avatar>
-      </Button>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent className="w-56 bg-white shadow-md rounded-[6px]" align="end" forceMount>
-      <div className="flex items-center justify-start gap-2 p-2">
-        <div className="flex flex-col space-y-1 leading-none">
-          {user?.username && <p className="font-medium">{user.username}</p>}
-          {user?.email && (
-            <p className="w-[200px] truncate text-sm text-muted-foreground">{user.email}</p>
-          )}
-        </div>
-      </div>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem>
-      <Link href="/profile">Profile</Link>
-      </DropdownMenuItem>
-      <DropdownMenuItem>Settings
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        className="cursor-pointer"
-        onSelect={handleLogout}>
-        Log Out
-      </DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>
-)  :(
-            <div className="flex items-center space-x-4">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-9 w-9 rounded-full p-0 hover:bg-white/10">
+                  <Avatar className="h-9 w-9 border border-white/20">
+                    <AvatarImage src="/placeholder-user.jpg" alt={user?.username || "User"} />
+                    <AvatarFallback className="bg-brand-vermilion text-white font-semibold text-sm">
+                      {user?.username?.charAt(0)?.toUpperCase() || "U"}
+                    </AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-56 bg-white border border-slate-200 shadow-lg rounded-lg" align="end" forceMount>
+                <div className="flex flex-col space-y-1 p-2.5">
+                  {user?.username && <p className="font-semibold text-sm text-brand-navy">{user.username}</p>}
+                  {user?.email && (
+                    <p className="w-[200px] truncate text-xs text-brand-slate">{user.email}</p>
+                  )}
+                </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/cart" className="cursor-pointer">My Cart</Link>
+                </DropdownMenuItem>
+                {user?.role === 'admin' && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/admin" className="cursor-pointer">Admin Dashboard</Link>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem
+                  className="cursor-pointer text-brand-crimson focus:text-brand-crimson"
+                  onSelect={handleLogout}
+                >
+                  Log Out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <div className="flex items-center gap-2.5">
               <Link href="/login">
-                <Button variant="ghost" 
-                     className="text-white hover:text-blue-200 border border-white rounded-[6px] px-4 py-0 hover:bg-blue-500 hover:border-blue-500 transition-all duration-300">
-                      Login
+                <Button
+                  variant="ghost"
+                  className="text-white hover:text-white hover:bg-white/10 rounded-lg px-4 h-9 text-sm font-medium whitespace-nowrap"
+                >
+                  Login
                 </Button>
               </Link>
               <Link href="/signup">
-                <Button variant="ghost" 
-                  className="text-white hover:text-blue-200 border border-white rounded-[6px] px-4 py-0 hover:bg-blue-500 hover:border-blue-500 transition-all duration-300">
+                <Button className="bg-brand-vermilion hover:bg-brand-vermilion-dark text-white rounded-lg px-4 h-9 text-sm font-medium whitespace-nowrap transition-colors">
                   Sign Up
                 </Button>
               </Link>
@@ -153,4 +166,3 @@ export default function Header() {
     </header>
   )
 }
-

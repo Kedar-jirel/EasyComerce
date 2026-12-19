@@ -73,7 +73,7 @@ export default function PaymentsPage() {
             <BarChart2 className="mr-2 h-4 w-4" />
             Analyze
           </Button>
-          <Button className="bg-blue-600 hover:bg-blue-700">
+          <Button className="bg-brand-vermilion hover:bg-brand-vermilion-dark text-white">
             <Plus className="mr-2 h-4 w-4" />
             Create payment
           </Button>
@@ -89,12 +89,12 @@ export default function PaymentsPage() {
             <div className="text-2xl font-bold">{stats.all}</div>
           </CardContent>
         </Card>
-        <Card className="border-blue-200 bg-blue-50">
+        <Card className="border-brand-navy/20 bg-slate-50">
           <CardHeader className="p-4">
-            <CardTitle className="text-sm font-medium text-blue-700">Succeeded</CardTitle>
+            <CardTitle className="text-sm font-medium text-brand-navy">Succeeded</CardTitle>
           </CardHeader>
           <CardContent className="p-4 pt-0">
-            <div className="text-2xl font-bold text-blue-700">{stats.succeeded}</div>
+            <div className="text-2xl font-bold text-brand-navy tabular-nums">{stats.succeeded}</div>
           </CardContent>
         </Card>
         <Card>
@@ -152,7 +152,7 @@ export default function PaymentsPage() {
             <Button variant="outline" size="sm">
               More filters
             </Button>
-            <Button variant="link" size="sm" className="text-blue-600">
+            <Button variant="link" size="sm" className="text-brand-vermilion hover:text-brand-vermilion-dark">
               Clear filters
             </Button>
           </div>

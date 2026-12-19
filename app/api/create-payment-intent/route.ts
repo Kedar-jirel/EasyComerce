@@ -1,11 +1,19 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2024-12-18.acacia',
-});
-
 export async function POST(req: Request) {
+  const apiKey = process.env.STRIPE_SECRET_KEY;
+  if (!apiKey) {
+    return NextResponse.json(
+      { error: 'Stripe is not configured. Set STRIPE_SECRET_KEY in environment variables.' },
+      { status: 503 }
+    );
+  }
+
+  const stripe = new Stripe(apiKey, {
+    apiVersion: '2024-12-18.acacia',
+  });
+
   const { amount } = await req.json();
 
   try {
@@ -19,4 +27,3 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: (error as Error).message }, { status: 400 });
   }
 }
-

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Mail, Lock, Facebook, Linkedin } from 'lucide-react'
 
-export default function Login() {
+function LoginContent() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [rememberMe, setRememberMe] = useState(false)
@@ -58,35 +58,60 @@ export default function Login() {
   return (
     <div className="min-h-screen flex">
       {/* Left side - Image */}
-      <div className="hidden lg:block lg:w-1/2 relative bg-blue">
+      <div className="hidden lg:block lg:w-1/2 relative bg-brand-navy-gradient">
         <Image
-          src="/background.png?height=1080&width=1080&text=Modern+Building"
-          alt="Modern building facade"
-          layout="fill"
-          objectFit="cover"
-          className="brightness-95 bg-gradient-to-b from-green-500 to-blue-500"
+          src="/background.png"
+          alt="LogyCommerce showcase"
+          fill
+          className="object-cover opacity-35 mix-blend-luminosity"
         />
+        <div className="relative z-10 flex flex-col justify-between h-full p-14 text-white">
+          <div className="flex items-center gap-3">
+            <div className="bg-white rounded-xl p-1">
+              <Image
+                src="/assets/aistudio/c4c72ee8-5f15-483b-ae97-ebdfb4b52ee6_cee175d7.png"
+                alt="LogyCommerce icon"
+                width={32}
+                height={32}
+                className="rounded-lg object-contain"
+              />
+            </div>
+            <span className="font-display text-xl font-bold tracking-tight">LogyCommerce</span>
+          </div>
+          <div className="max-w-md space-y-3">
+            <h2 className="font-display text-4xl font-bold leading-tight">
+              Seamless shopping, engineered for speed.
+            </h2>
+            <p className="text-slate-300 text-base leading-relaxed">
+              Manage orders, save favorites, and check out faster with your LogyCommerce account.
+            </p>
+          </div>
+          <p className="text-xs text-slate-400">Powered by Logynix Technologies</p>
+        </div>
       </div>
 
       {/* Right side - Login form */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center px-8 lg:px-16">
+      <div className="w-full lg:w-1/2 flex flex-col justify-center px-8 lg:px-16 bg-white">
         <div className="max-w-md w-full mx-auto">
           {/* Logo and Welcome text */}
           <div className="mb-8">
-            <div className="flex items-center gap-2 mb-6">
+            <div className="flex items-center gap-2.5 mb-6">
               <Image
-                src="/logo.png?height=32&width=32&text=Logo"
-                alt="Brickshare logo"
-                width={32}
-                height={32}
+                src="/assets/aistudio/c4c72ee8-5f15-483b-ae97-ebdfb4b52ee6_cee175d7.png"
+                alt="LogyCommerce logo"
+                width={36}
+                height={36}
+                className="rounded-lg object-contain border border-slate-200"
               />
-              <span className="text-xl font-semibold">EazyCommerce</span>
+              <span className="font-display text-xl font-bold text-brand-navy">
+                Logy<span className="text-brand-gradient">Commerce</span>
+              </span>
             </div>
-            <h1 className="text-2xl font-bold mb-2">
-              Welcome to <span className="text-orange-600">EazyCommerce</span>
+            <h1 className="font-display text-2xl font-bold text-brand-navy mb-2">
+              Welcome back
             </h1>
-            <p className="text-gray-600">
-            Your Companion for Hassle-Free Shopping.
+            <p className="text-brand-slate text-sm">
+              Sign in to continue shopping on LogyCommerce.
             </p>
           </div>
 
@@ -133,22 +158,22 @@ export default function Login() {
               </div>
               <Link
                 href="/forgot-password"
-                className="text-sm text-blue-600 hover:text-blue-800"
+                className="text-sm text-brand-vermilion hover:text-brand-vermilion-dark font-medium"
               >
                 Forgot password?
               </Link>
             </div>
 
-            {error && <p className="text-red-500 text-sm">{error}</p>}
+            {error && <p className="text-brand-crimson text-sm">{error}</p>}
 
-            <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-[6px]">
+            <Button type="submit" className="w-full h-11 bg-brand-navy hover:bg-brand-navy-light text-white font-semibold rounded-lg">
               Login
             </Button>
 
             <div className="text-center">
               <Link
                 href="/signup"
-                className="text-blue-600 hover:text-blue-800 text-sm"
+                className="text-brand-vermilion hover:text-brand-vermilion-dark font-medium text-sm"
               >
                 Create profile
               </Link>
@@ -156,10 +181,10 @@ export default function Login() {
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
+                <span className="w-full border-t border-slate-200" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white px-2 text-gray-500">
+                <span className="bg-white px-2 text-brand-slate">
                   Or login with
                 </span>
               </div>
@@ -169,18 +194,18 @@ export default function Login() {
               <Button
                 type="button"
                 variant="outline"
-                className="w-full rounded-[6px]"
+                className="w-full rounded-lg border-slate-200"
                 onClick={() => alert('Facebook login not implemented')}
               >
-                <Facebook className="h-5 w-5 text-blue-600" />
+                <Facebook className="h-5 w-5 text-brand-navy" />
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                className="w-full rounded-[6px]"
+                className="w-full rounded-lg border-slate-200"
                 onClick={() => alert('LinkedIn login not implemented')}
               >
-                <Linkedin className="h-5 w-5 text-blue-600" />
+                <Linkedin className="h-5 w-5 text-brand-navy" />
               </Button>
               <Button
                 type="button"
@@ -212,6 +237,14 @@ export default function Login() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function Login() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
+      <LoginContent />
+    </Suspense>
   )
 }
 

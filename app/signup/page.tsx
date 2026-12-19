@@ -55,35 +55,60 @@ export default function Signup() {
   return (
     <div className="min-h-screen flex">
       {/* Left side - Image */}
-      <div className="hidden lg:block lg:w-1/2 relative">
+      <div className="hidden lg:block lg:w-1/2 relative bg-brand-navy-gradient">
         <Image
-          src="/background.png?height=1080&width=1080&text=Modern+Building"
-          alt="Modern building facade"
-          layout="fill"
-          objectFit="cover"
-          className="brightness-95 bg-gradient-to-b from-green-500 to-blue-500"
+          src="/background.png"
+          alt="LogyCommerce showcase"
+          fill
+          className="object-cover opacity-35 mix-blend-luminosity"
         />
+        <div className="relative z-10 flex flex-col justify-between h-full p-14 text-white">
+          <div className="flex items-center gap-3">
+            <div className="bg-white rounded-xl p-1">
+              <Image
+                src="/assets/aistudio/c4c72ee8-5f15-483b-ae97-ebdfb4b52ee6_cee175d7.png"
+                alt="LogyCommerce icon"
+                width={32}
+                height={32}
+                className="rounded-lg object-contain"
+              />
+            </div>
+            <span className="font-display text-xl font-bold tracking-tight">LogyCommerce</span>
+          </div>
+          <div className="max-w-md space-y-3">
+            <h2 className="font-display text-4xl font-bold leading-tight">
+              Discover deals, shop smarter.
+            </h2>
+            <p className="text-slate-300 text-base leading-relaxed">
+              Create your account to unlock faster checkout, order tracking, and curated picks.
+            </p>
+          </div>
+          <p className="text-xs text-slate-400">Powered by Logynix Technologies</p>
+        </div>
       </div>
 
       {/* Right side - Signup form */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center px-8 lg:px-16">
+      <div className="w-full lg:w-1/2 flex flex-col justify-center px-8 lg:px-16 bg-white">
         <div className="max-w-md w-full mx-auto">
           {/* Logo and Welcome text */}
           <div className="mb-8">
-            <div className="flex items-center gap-2 mb-6">
+            <div className="flex items-center gap-2.5 mb-6">
               <Image
-                src="/logo.png?height=32&width=32&text=Logo"
-                alt="Brickshare logo"
-                width={32}
-                height={32}
+                src="/assets/aistudio/c4c72ee8-5f15-483b-ae97-ebdfb4b52ee6_cee175d7.png"
+                alt="LogyCommerce logo"
+                width={36}
+                height={36}
+                className="rounded-lg object-contain border border-slate-200"
               />
-              <span className="text-xl font-semibold">EazyCommerce</span>
+              <span className="font-display text-xl font-bold text-brand-navy">
+                Logy<span className="text-brand-gradient">Commerce</span>
+              </span>
             </div>
-            <h1 className="text-2xl font-bold mb-2">
-              Create your <span className="text-orange-600">EazyCommerce</span> account
+            <h1 className="font-display text-2xl font-bold text-brand-navy mb-2">
+              Create your account
             </h1>
-            <p className="text-gray-600">
-            Discover Deals, Embrace Convenience, Shop Smarter!
+            <p className="text-brand-slate text-sm">
+              Join LogyCommerce for hassle-free shopping.
             </p>
           </div>
 
@@ -153,24 +178,24 @@ export default function Signup() {
                 className="text-sm text-gray-600 cursor-pointer"
               >
                 I accept the{' '}
-                <Link href="/terms" className="text-blue-600 hover:text-blue-800">
+                <Link href="/terms" className="text-brand-vermilion hover:text-brand-vermilion-dark font-medium">
                   terms and conditions
                 </Link>
               </label>
             </div>
 
-            {error && <p className="text-red-500 text-sm">{error}</p>}
+            {error && <p className="text-brand-crimson text-sm">{error}</p>}
 
-            <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-[6px]">
+            <Button type="submit" className="w-full h-11 bg-brand-navy hover:bg-brand-navy-light text-white font-semibold rounded-lg">
               Create Account
             </Button>
 
             <div className="text-center">
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-brand-slate">
                 Already have an account?{' '}
                 <Link
                   href="/login"
-                  className="text-blue-600 hover:text-blue-800"
+                  className="text-brand-vermilion hover:text-brand-vermilion-dark font-medium"
                 >
                   Login here
                 </Link>
@@ -179,10 +204,10 @@ export default function Signup() {
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
+                <span className="w-full border-t border-slate-200" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white px-2 text-gray-500">
+                <span className="bg-white px-2 text-brand-slate">
                   Or sign up with
                 </span>
               </div>
@@ -192,18 +217,18 @@ export default function Signup() {
               <Button
                 type="button"
                 variant="outline"
-                className="w-full rounded-[6px]"
+                className="w-full rounded-lg border-slate-200"
                 onClick={() => alert('Facebook signup not implemented')}
               >
-                <Facebook className="h-5 w-5 text-blue-600" />
+                <Facebook className="h-5 w-5 text-brand-navy" />
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                className="w-full rounded-[6px]"
+                className="w-full rounded-lg border-slate-200"
                 onClick={() => alert('LinkedIn signup not implemented')}
               >
-                <Linkedin className="h-5 w-5 text-blue-600" />
+                <Linkedin className="h-5 w-5 text-brand-navy" />
               </Button>
               <Button
                 type="button"

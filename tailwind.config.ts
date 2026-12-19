@@ -10,7 +10,20 @@ const config: Config = {
   ],
   theme: {
   	extend: {
+  		fontFamily: {
+  			sans: ['var(--font-sans)', 'sans-serif'],
+  			display: ['var(--font-display)', 'var(--font-sans)', 'sans-serif'],
+  		},
   		colors: {
+  			brand: {
+  				navy: '#08142C',
+  				'navy-light': '#132547',
+  				slate: '#566B86',
+  				amber: '#FF8A00',
+  				vermilion: '#E63917',
+  				'vermilion-dark': '#C42B10',
+  				crimson: '#B8041A',
+  			},
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {

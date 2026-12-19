@@ -88,7 +88,7 @@ export default function RatingAndComments({ productId }: RatingAndCommentsProps)
         </div>
         <Button
           type="submit"
-          className="w-48 bg-blue-600 hover:bg-blue-700 text-white rounded-[6px]"
+          className="w-48 bg-brand-vermilion hover:bg-brand-vermilion-dark text-white rounded-lg"
         >
           Submit Review
         </Button>

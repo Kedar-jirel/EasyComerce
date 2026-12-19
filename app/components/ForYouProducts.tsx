@@ -51,18 +51,14 @@ export default function ForYouProducts({ category }: ForYouProductsProps) {
 
   if (status === 'loading') {
     return (
-      <div className="relative mb-8 ">
-        <h2 className="text-2xl font-bold mb-4">Latest Trending in {category}</h2>
+      <div className="relative mb-10">
+        <h2 className="font-display text-2xl font-bold text-brand-navy mb-5">For You in {category}</h2>
         <div className="flex space-x-4 overflow-x-auto pb-4">
           {[...Array(8)].map((_, index) => (
-            <div key={index} className="flex-none w-48 border rounded-lg p-4 rounded-[6px]">
-              <Shimmer className="w-full aspect-square mb-2 rounded-lg" />
-              <Shimmer className="w-3/4 h-4 mb-1" />
-              <Shimmer className="w-1/2 h-4 mb-1" />
-              <div className="flex items-center mt-1">
-                <Shimmer className="w-3 h-3 mr-1" />
-                <Shimmer className="w-1/4 h-3" />
-              </div>
+            <div key={index} className="flex-none w-52 bg-white border border-slate-200 rounded-xl p-3.5">
+              <Shimmer className="w-full aspect-[4/3] mb-3 rounded-lg" />
+              <Shimmer className="w-3/4 h-4 mb-2" />
+              <Shimmer className="w-1/2 h-4" />
             </div>
           ))}
         </div>
@@ -70,59 +66,62 @@ export default function ForYouProducts({ category }: ForYouProductsProps) {
     );
   }
 
-  if ((status === 'succeeded' || status === 'failed' ) && filteredProducts.length === 0) {
+  if ((status === 'succeeded' || status === 'failed') && filteredProducts.length === 0) {
     return <></>;
   }
 
   return (
     <>
     {
-       (filteredProducts.length === 0)?<div></div>: <div className="relative mb-8">
-       <h2 className="text-2xl font-bold mb-4">For You in {category}</h2>
-       <div className="relative">
-         <button
-           onClick={() => scroll('left')}
-           className="absolute left-0 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-50 hover:bg-opacity-75 rounded-full p-2 z-10"
-           aria-label="Scroll left"
-         >
-           <ChevronLeft size={24} />
-         </button>
-         <div
-           ref={scrollContainerRef}
-           className="flex overflow-x-auto scrollbar-hide space-x-4 pb-4"
-           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-         >
-           {filteredProducts.map((product) => (
-             <Link href={`/product/${product.id}`} key={product.id} className="flex-none w-48">
-               <div className="border rounded-lg p-4 hover:shadow-lg transition-shadow rounded-[6px]">
-                 <div className="relative aspect-square mb-2 rounded-[6px]">
-                   <Image 
-                     src={product.image} 
-                     alt={product.name} 
-                     layout="fill" 
-                     objectFit="cover" 
-                     className="rounded-[6px]"
-                   />
-                 </div>
-                 <h3 className="text-sm font-semibold mb-1 truncate">{product.name}</h3>
-                 <p className="text-gray-600">${product.price.toFixed(2)}</p>
-                 <div className="flex items-center mt-1">
-                   <Star className="text-yellow-400 fill-current" size={12} />
-                   <span className="ml-1 text-xs text-gray-600">{(product.rating??0).toFixed(1)}</span>
-                 </div>
-               </div>
-             </Link>
-           ))}
-         </div>
-         <button
-           onClick={() => scroll('right')}
-           className="absolute right-0 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-50 hover:bg-opacity-75 rounded-full p-2 z-10"
-           aria-label="Scroll right"
-         >
-           <ChevronRight size={24} />
-         </button>
-       </div>
-     </div>
+      (filteredProducts.length === 0) ? <div></div> : <div className="relative mb-10">
+        <h2 className="font-display text-2xl font-bold text-brand-navy mb-5">For You in {category}</h2>
+        <div className="relative">
+          <button
+            onClick={() => scroll('left')}
+            className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-white border border-slate-200 shadow-sm hover:bg-slate-50 text-brand-navy rounded-full p-2 z-10 transition-colors"
+            aria-label="Scroll left"
+          >
+            <ChevronLeft size={20} />
+          </button>
+          <div
+            ref={scrollContainerRef}
+            className="flex overflow-x-auto scrollbar-hide space-x-4 pb-2"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
+            {filteredProducts.map((product) => (
+              <Link href={`/product/${product.id}`} key={product.id} className="flex-none w-52 group">
+                <div className="bg-white border border-slate-200 rounded-xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300">
+                  <div className="relative aspect-[4/3] bg-slate-100 overflow-hidden">
+                    <Image
+                      src={product.image}
+                      alt={product.name}
+                      fill
+                      className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="p-3.5">
+                    <h3 className="font-display text-sm font-semibold text-brand-navy mb-1 truncate">{product.name}</h3>
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-bold text-brand-navy tabular-nums">${product.price.toFixed(2)}</p>
+                      <div className="flex items-center gap-1 text-xs text-brand-slate tabular-nums">
+                        <Star className="text-brand-amber fill-brand-amber" size={12} />
+                        <span>{(product.rating ?? 0).toFixed(1)}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+          <button
+            onClick={() => scroll('right')}
+            className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-white border border-slate-200 shadow-sm hover:bg-slate-50 text-brand-navy rounded-full p-2 z-10 transition-colors"
+            aria-label="Scroll right"
+          >
+            <ChevronRight size={20} />
+          </button>
+        </div>
+      </div>
     }</>
    
   )

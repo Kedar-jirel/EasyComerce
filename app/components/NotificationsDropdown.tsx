@@ -26,7 +26,7 @@ const notifications: Notification[] = [
     id: 1,
     user: {
       name: "John Doe",
-      avatar: "https://github.com/shadcn.png"
+      avatar: "/placeholder-user.jpg"
     },
     action: "reacted to your post",
     timestamp: "10 mins ago",
@@ -36,7 +36,7 @@ const notifications: Notification[] = [
     id: 2,
     user: {
       name: "Richard Miles",
-      avatar: "https://github.com/shadcn.png"
+      avatar: "/placeholder-user.jpg"
     },
     action: "reacted to your post",
     timestamp: "1 day ago",
@@ -46,7 +46,7 @@ const notifications: Notification[] = [
     id: 3,
     user: {
       name: "Brian Cumin",
-      avatar: "https://github.com/shadcn.png"
+      avatar: "/placeholder-user.jpg"
     },
     action: "reacted to your post",
     timestamp: "1 day ago",
@@ -56,7 +56,7 @@ const notifications: Notification[] = [
     id: 4,
     user: {
       name: "Lance Bogrol",
-      avatar: "https://github.com/shadcn.png"
+      avatar: "/placeholder-user.jpg"
     },
     action: "reacted to your post",
     timestamp: "1 day ago",

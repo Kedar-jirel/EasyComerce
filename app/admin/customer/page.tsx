@@ -78,7 +78,7 @@ export default function CustomersPage() {
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-semibold">Customers</h1>
-        <Button className="bg-blue-600 hover:bg-blue-700">
+        <Button className="bg-brand-vermilion hover:bg-brand-vermilion-dark text-white">
           <Plus className="mr-2 h-4 w-4" />
           Add customer
           <span className="ml-2 text-xs text-gray-300">N</span>

@@ -26,28 +26,26 @@ export default function AdminHeader() {
   }
 
   return (
-    <header className="bg-white py-4 px-6">
+    <header className="bg-white border-b border-slate-200 py-4 px-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Welcome back, {user?.username}</h1>
-          <p className="text-gray-500">Here are today's stats from your online store!</p>
+          <h1 className="font-display text-2xl font-bold text-brand-navy">Welcome back, {user?.username || 'Admin'}</h1>
+          <p className="text-sm text-brand-slate">Here are today's stats from your LogyCommerce store.</p>
         </div>
         <div className="flex items-center gap-4">
           <div className="relative">
-          </div>
-          <div className="relative">
-            <Bell className="h-6 w-6 text-gray-600" />
-            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-4 h-4 flex items-center justify-center rounded-full">
+            <Bell className="h-5 w-5 text-brand-slate" />
+            <span className="absolute -top-1.5 -right-1.5 bg-brand-vermilion text-white text-[10px] font-semibold w-4 h-4 flex items-center justify-center rounded-full tabular-nums">
               4
             </span>
           </div>
 
           <DropdownMenu>
-    <DropdownMenuTrigger asChild className="bg-white rounded-[6px]">
-      <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-        <Avatar className="h-8 w-8">
-          <AvatarImage src={"https://github.com/shadcn.png"} alt={user?.username || ""} />
-          <AvatarFallback>{user?.username?.charAt(0) || "U"}</AvatarFallback>
+    <DropdownMenuTrigger asChild>
+      <Button variant="ghost" className="relative h-9 w-9 rounded-full p-0">
+        <Avatar className="h-9 w-9 border border-slate-200">
+          <AvatarImage src="/placeholder-user.jpg" alt={user?.username || "Admin"} />
+          <AvatarFallback className="bg-brand-navy text-white text-sm font-semibold">{user?.username?.charAt(0)?.toUpperCase() || "A"}</AvatarFallback>
         </Avatar>
       </Button>
     </DropdownMenuTrigger>

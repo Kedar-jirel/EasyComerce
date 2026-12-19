@@ -42,10 +42,10 @@ export default function AdminOrders() {
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 text-sm font-medium rounded-[6px] ${
+            className={`px-4 py-2 text-sm font-medium rounded-lg ${
               activeTab === tab
-                ? "bg-blue-500 text-white"
-                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                ? "bg-brand-navy text-white"
+                : "bg-slate-100 text-brand-slate hover:bg-slate-200 hover:text-brand-navy"
             }`}
           >
             {tab}

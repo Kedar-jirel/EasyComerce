@@ -3,7 +3,15 @@
 import { useState } from 'react'
 
 const categories = [
-  'All', 'Electronics', 'Fashion', 'Home & Garden', 'Sports', 'Toys & Hobbies', 'Health & Beauty', 'Automotive', 'Industrial'
+  'All',
+  'Electronics',
+  'Fashion',
+  'Home & Garden',
+  'Sports',
+  'Toys & Hobbies',
+  'Health & Beauty',
+  'Automotive',
+  'Industrial',
 ]
 
 export default function CategoryTabs({ onCategoryChange }: { onCategoryChange: (category: string) => void }) {
@@ -15,16 +23,16 @@ export default function CategoryTabs({ onCategoryChange }: { onCategoryChange: (
   }
 
   return (
-    <div className="mb-8">
-      <div className="flex flex-wrap justify-center gap-4">
+    <div className="mb-8 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap items-center gap-2">
         {categories.map((category) => (
           <button
             key={category}
             onClick={() => handleCategoryClick(category)}
-            className={`px-4 py-2 text-sm font-medium rounded-[6px] transition-colors ${
+            className={`px-4 py-2 text-sm font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion ${
               activeCategory === category
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                ? 'bg-brand-navy text-white'
+                : 'text-brand-slate hover:text-brand-navy hover:bg-slate-200/70'
             }`}
           >
             {category}
@@ -34,4 +42,3 @@ export default function CategoryTabs({ onCategoryChange }: { onCategoryChange: (
     </div>
   )
 }
-

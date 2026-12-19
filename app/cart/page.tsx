@@ -52,7 +52,7 @@ export default function Cart() {
     return (
       <div className="min-h-screen flex flex-col">
       <div className="flex-grow container mx-auto px-4 py-8">
-            <Link href="/" className="flex items-center text-blue-600 hover:text-blue-800 mb-4">
+            <Link href="/" className="inline-flex items-center text-brand-slate hover:text-brand-navy mb-4 text-sm font-medium">
           <ArrowLeft size={20} className="mr-2" />
           Continue Shopping
         </Link>
@@ -87,7 +87,7 @@ export default function Cart() {
   return (
     <div className="min-h-screen flex flex-col">
       <div className="flex-grow container mx-auto px-4 py-8">
-        <Link href="/" className="flex items-center text-blue-600 hover:text-blue-800 mb-4">
+        <Link href="/" className="inline-flex items-center text-brand-slate hover:text-brand-navy mb-4 text-sm font-medium">
           <ArrowLeft size={20} className="mr-2" />
           Continue Shopping
         </Link>
@@ -111,7 +111,7 @@ export default function Cart() {
             <div className="mt-8"> 
               <p className="text-xl font-semibold">Total: ${totalPrice.toFixed(2)}</p>
               <Link href="/checkout">
-                <Button className="mt-4 w-48 bg-blue-600 hover:bg-blue-700 text-white rounded-[6px]">
+                <Button className="mt-4 w-56 h-11 bg-brand-vermilion hover:bg-brand-vermilion-dark text-white font-semibold rounded-lg">
                   Proceed to Checkout
                 </Button>
               </Link>

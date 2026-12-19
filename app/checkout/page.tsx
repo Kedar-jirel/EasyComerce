@@ -21,7 +21,9 @@ import CheckoutWarningDialog from '../components/CheckoutWarningDialog'
 import { toast } from 'sonner'
 import { useAuth } from '../context/AuthContext'
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
+const stripePromise = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+  ? loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)
+  : null;
 
 export default function Checkout() {
   const router = useRouter()
@@ -152,7 +154,7 @@ export default function Checkout() {
   return (
     <div className="min-h-screen flex flex-col">
       <main className="flex-grow container mx-auto px-4 py-8">
-        <Link href="/cart" className="flex items-center text-blue-600 hover:text-blue-800 mb-4">
+        <Link href="/cart" className="inline-flex items-center text-brand-slate hover:text-brand-navy mb-4 text-sm font-medium">
           <ArrowLeft size={20} className="mr-2" />
           Back to Cart
         </Link>
@@ -297,7 +299,7 @@ export default function Checkout() {
               onClick={handleSubmit}
               type="submit" 
               disabled={isSubmitting}
-              className={`w-48 bg-blue-600 hover:bg-blue-700 text-white rounded-[6px]`}>
+              className="w-56 h-11 bg-brand-vermilion hover:bg-brand-vermilion-dark text-white font-semibold rounded-lg">
                 {isSubmitting ? "Processing..." : "Proceed Order"}
             </Button>
               {/* // )} */}

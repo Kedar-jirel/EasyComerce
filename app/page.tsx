@@ -23,7 +23,9 @@ export default function Home() {
         <ImageSlider category={category} />
         <TrendingProducts category={category} />
         <ForYouProducts category={category} />
-        <ProductGrid category={category} />
+        <div id="catalog">
+          <ProductGrid category={category} />
+        </div>
       </main>
       <Footer />
     </div>

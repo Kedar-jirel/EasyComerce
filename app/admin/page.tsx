@@ -35,13 +35,15 @@ const salesData = {
     {
       label: 'Earnings',
       data: [30, 40, 45, 35, 40, 60, 55, 45, 35, 40, 35, 25, 35, 50],
-      borderColor: 'rgb(75, 192, 192)',
+      borderColor: '#E63917',
+      backgroundColor: 'rgba(230, 57, 23, 0.1)',
       tension: 0.4,
     },
     {
       label: 'Costs',
       data: [20, 35, 25, 45, 35, 25, 35, 20, 35, 20, 25, 20, 25, 30],
-      borderColor: 'rgb(201, 203, 207)',
+      borderColor: '#08142C',
+      backgroundColor: 'rgba(8, 20, 44, 0.08)',
       tension: 0.4,
     }
   ],
@@ -85,66 +87,66 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-gray-50">
     <div className="container mx-auto px-4 py-8">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white rounded-xl p-6 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-xl p-6">
           <div className="flex justify-between items-start">
             <div>
-              <h3 className="text-gray-500 text-sm mb-2">Total Sales</h3>
+              <h3 className="text-brand-slate text-sm mb-2">Total Sales</h3>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-[#FF7F6A]">$278m</span>
-                <span className="text-green-500 text-sm">+50%</span>
+                <span className="text-2xl font-bold text-brand-navy tabular-nums">$278m</span>
+                <span className="text-emerald-600 text-sm tabular-nums">+50%</span>
               </div>
-              <p className="text-gray-400 text-sm mt-1">Incomes</p>
+              <p className="text-slate-400 text-xs mt-1">Incomes</p>
             </div>
-            <div className="bg-[#FF7F6A] p-3 rounded-full">
-              <LineChart className="h-6 w-6 text-white" />
+            <div className="bg-brand-gradient p-3 rounded-lg">
+              <LineChart className="h-5 w-5 text-white" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl p-6 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-xl p-6">
           <div className="flex justify-between items-start">
             <div>
-              <h3 className="text-gray-500 text-sm mb-2">Daily Sales</h3>
+              <h3 className="text-brand-slate text-sm mb-2">Daily Sales</h3>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-[#4A89DC]">$421k</span>
-                <span className="text-red-500 text-sm">-33%</span>
+                <span className="text-2xl font-bold text-brand-navy tabular-nums">$421k</span>
+                <span className="text-brand-crimson text-sm tabular-nums">-33%</span>
               </div>
-              <p className="text-gray-400 text-sm mt-1">Sales</p>
+              <p className="text-slate-400 text-xs mt-1">Sales</p>
             </div>
-            <div className="bg-[#4A89DC] p-3 rounded-full">
-              <Percent className="h-6 w-6 text-white" />
+            <div className="bg-brand-navy p-3 rounded-lg">
+              <Percent className="h-5 w-5 text-white" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl p-6 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-xl p-6">
           <div className="flex justify-between items-start">
             <div>
-              <h3 className="text-gray-500 text-sm mb-2">Daily User</h3>
+              <h3 className="text-brand-slate text-sm mb-2">Daily Users</h3>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-[#37BC9B]">4,215</span>
-                <span className="text-green-500 text-sm">+48%</span>
+                <span className="text-2xl font-bold text-brand-navy tabular-nums">4,215</span>
+                <span className="text-emerald-600 text-sm tabular-nums">+48%</span>
               </div>
-              <p className="text-gray-400 text-sm mt-1">New Users</p>
+              <p className="text-slate-400 text-xs mt-1">New Users</p>
             </div>
-            <div className="bg-[#37BC9B] p-3 rounded-full">
-              <Users className="h-6 w-6 text-white" />
+            <div className="bg-brand-slate p-3 rounded-lg">
+              <Users className="h-5 w-5 text-white" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl p-6 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-xl p-6">
           <div className="flex justify-between items-start">
             <div>
-              <h3 className="text-gray-500 text-sm mb-2">Products</h3>
+              <h3 className="text-brand-slate text-sm mb-2">Products</h3>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-[#4B89DC]">548</span>
-                <span className="text-green-500 text-sm">+25%</span>
+                <span className="text-2xl font-bold text-brand-navy tabular-nums">548</span>
+                <span className="text-emerald-600 text-sm tabular-nums">+25%</span>
               </div>
-              <p className="text-gray-400 text-sm mt-1">New Products</p>
+              <p className="text-slate-400 text-xs mt-1">Catalog Items</p>
             </div>
-            <div className="bg-[#4B89DC] p-3 rounded-full">
-              <ShoppingCart className="h-6 w-6 text-white" />
+            <div className="bg-brand-navy-light p-3 rounded-lg">
+              <ShoppingCart className="h-5 w-5 text-white" />
             </div>
           </div>
         </div>

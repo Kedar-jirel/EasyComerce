@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchAllOrders, updateOrder } from "@/app/store/orderSlice";
@@ -16,10 +18,10 @@ import {
 import { OrderDetail } from "@/app/store/checkoutSlice";
 
 interface OrderProps {
-  type: string;
+  type?: string;
 }
 
-export default function AllOrders({ type }: OrderProps) {
+export default function AllOrders({ type = "All" }: OrderProps) {
   
   const orders = useSelector((state: RootState) => state.orders.orders);
   const status = useSelector((state: RootState) => state.orders.status);
@@ -192,7 +194,7 @@ export default function AllOrders({ type }: OrderProps) {
                 <td className="px-4 py-2 border border-gray-300">
                 <button
                      onClick={() => { setSelectedOrder(item!); setIsDrawerOpen(true); }}
-                     className="text-blue-500 hover:text-blue-700">
+                     className="text-brand-navy hover:text-brand-vermilion">
                           <Eye size={20} />
                         </button>
                 </td>
@@ -294,7 +296,7 @@ export default function AllOrders({ type }: OrderProps) {
 
 <div className="border-t border-gray-200 pt-4">
                   <div className="flex items-center mb-2">
-                  <div className="bg-[blue] p-3 h-11 w-11 rounded-[30px] mr-2">
+                  <div className="bg-brand-navy p-3 h-11 w-11 rounded-full mr-2">
                     <CreditCard className="h-5 w-5 text-white" />
                     </div>
                     <h3 className="text-lg font-medium">Payment Info</h3>
@@ -305,11 +307,11 @@ export default function AllOrders({ type }: OrderProps) {
                 </div>
         <div className="border-t border-gray-200 pt-4">
                   <div className="flex items-center mb-2">
-                    <Note className="h-5 w-5 text-red-500 mr-2" />
+                    <Note className="h-5 w-5 text-brand-vermilion mr-2" />
                     <h3 className="text-lg font-medium">Notes</h3>
                   </div>
                   <textarea
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-vermilion"
                     placeholder="Type some note..."
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
@@ -317,7 +319,7 @@ export default function AllOrders({ type }: OrderProps) {
                   />
                   <Button
                     onClick={handleSaveNote}
-                    className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+                    className="mt-2 bg-brand-vermilion hover:bg-brand-vermilion-dark text-white font-semibold py-2 px-4 rounded-lg"
                   >
                     Save
                   </Button>
@@ -372,7 +374,7 @@ export default function AllOrders({ type }: OrderProps) {
                     <button
                       key={index}
                       onClick={() => handlePageChange(index + 1)}
-                      className={`px-4 py-2 rounded ${currentPage === index + 1 ? 'bg-blue-500 text-white' : 'bg-gray-200'}`}>
+                      className={`px-4 py-2 rounded-lg ${currentPage === index + 1 ? 'bg-brand-navy text-white' : 'bg-slate-200 text-brand-navy'}`}>
                       {index + 1}
                     </button>
                   ))}

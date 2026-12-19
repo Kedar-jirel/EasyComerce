@@ -70,7 +70,7 @@ export default function ProductDetails() {
           <span className="font-semibold">Out of Stock</span>
         </div>
       )
-    } else if (product?.stock??0 <= 5) {
+    } else if ((product?.stock ?? 0) <= 5) {
       return (
         <div className="flex items-center text-yellow-600 mb-4">
           <AlertTriangle size={20} className="mr-2" />
@@ -84,7 +84,7 @@ export default function ProductDetails() {
   return (
     <div className="min-h-screen flex flex-col" key={productId}>
       <main className="flex-grow container mx-auto px-4 py-8">
-        <Link href="/" className="flex items-center text-blue-600 hover:text-blue-800 mb-4">
+        <Link href="/" className="inline-flex items-center text-brand-slate hover:text-brand-navy mb-6 text-sm font-medium">
           <ArrowLeft size={20} className="mr-2" />
           Back to products
         </Link>
@@ -118,7 +118,7 @@ export default function ProductDetails() {
             </div>
             <Button 
               onClick={handleAddToCart}
-              className={`w-48 bg-blue-600 hover:bg-blue-700 text-white  rounded-[6px] ${product.stock === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={`w-56 h-11 bg-brand-vermilion hover:bg-brand-vermilion-dark text-white font-semibold rounded-lg transition-colors ${product.stock === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
               disabled={product.stock === 0}
             >
               {product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}

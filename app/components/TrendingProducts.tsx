@@ -78,38 +78,41 @@ export default function TrendingProducts({ category }: TrendingProductsProps) {
 
   return (
     <>{
-      (filteredProducts.length === 0)?<div></div>:<div className="relative mb-8">
-      <h2 className="text-2xl font-bold mb-4">Latest Trending in {category}</h2>
+      (filteredProducts.length === 0) ? <div></div> : <div className="relative mb-10">
+      <h2 className="font-display text-2xl font-bold text-brand-navy mb-5">Latest Trending in {category}</h2>
       <div className="relative">
         <button
           onClick={() => scroll('left')}
-          className="absolute left-0 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-50 hover:bg-opacity-75 rounded-full p-2 z-10"
+          className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-white border border-slate-200 shadow-sm hover:bg-slate-50 text-brand-navy rounded-full p-2 z-10 transition-colors"
           aria-label="Scroll left"
         >
-          <ChevronLeft size={24} />
+          <ChevronLeft size={20} />
         </button>
         <div
           ref={scrollContainerRef}
-          className="flex overflow-x-auto scrollbar-hide space-x-4 pb-4"
+          className="flex overflow-x-auto scrollbar-hide space-x-4 pb-2"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {filteredProducts.map((product) => (
-            <Link href={`/product/${product.id}`} key={product.id} className="flex-none w-48 rounded-[6px]">
-              <div className="border rounded-[6px] p-4 hover:shadow-lg transition-shadow">
-                <div className="relative aspect-square mb-2">
-                  <Image 
-                    src={product.image} 
-                    alt={product.name} 
-                    layout="fill" 
-                    objectFit="cover" 
-                    className="rounded-[6px]"
+            <Link href={`/product/${product.id}`} key={product.id} className="flex-none w-52 group">
+              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300">
+                <div className="relative aspect-[4/3] bg-slate-100 overflow-hidden">
+                  <Image
+                    src={product.image}
+                    alt={product.name}
+                    fill
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                 </div>
-                <h3 className="text-sm font-semibold mb-1 truncate">{product.name}</h3>
-                <p className="text-gray-600">${product.price.toFixed(2)}</p>
-                <div className="flex items-center mt-1">
-                  <Star className="text-yellow-400 fill-current" size={12} />
-                  <span className="ml-1 text-xs text-gray-600">{(product.rating??0).toFixed(1)}</span>
+                <div className="p-3.5">
+                  <h3 className="font-display text-sm font-semibold text-brand-navy mb-1 truncate">{product.name}</h3>
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-bold text-brand-navy tabular-nums">${product.price.toFixed(2)}</p>
+                    <div className="flex items-center gap-1 text-xs text-brand-slate tabular-nums">
+                      <Star className="text-brand-amber fill-brand-amber" size={12} />
+                      <span>{(product.rating ?? 0).toFixed(1)}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </Link>

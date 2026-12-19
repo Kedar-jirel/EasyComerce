@@ -315,7 +315,7 @@ export default function AdminProducts() {
               onClick={handleSubmit}
               type="submit" 
               disabled={isSubmitting}
-              className={`w-48 bg-blue-600 hover:bg-blue-700 text-white rounded-[6px]`}>
+              className={`w-48 bg-brand-vermilion hover:bg-brand-vermilion-dark text-white rounded-lg`}>
                 {isSubmitting ? "Adding..." : title}
             </Button>
             </div>
@@ -371,7 +371,7 @@ export default function AdminProducts() {
                           onClick={() => {
                             handleEdit(product);
                           }}
-                          className="text-blue-500 hover:text-blue-700"
+                          className="text-brand-navy hover:text-brand-vermilion"
                         >
                           <PencilIcon size={20} />
                         </button>
@@ -395,7 +395,7 @@ export default function AdminProducts() {
                     <button
                       key={index}
                       onClick={() => handlePageChange(index + 1)}
-                      className={`px-4 py-2 rounded ${currentPage === index + 1 ? 'bg-blue-500 text-white' : 'bg-gray-200'}`}
+                      className={`px-4 py-2 rounded-lg ${currentPage === index + 1 ? 'bg-brand-navy text-white' : 'bg-slate-200 text-brand-navy'}`}
                     >
                       {index + 1}
                     </button>

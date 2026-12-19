@@ -233,7 +233,7 @@ export default function BannerForm({initialBanner}:BannerFormProps) {
               onClick={handleSubmit}
               type="submit" 
               disabled={isSubmitting}
-              className={`w-48 bg-blue-600 hover:bg-blue-700 text-white rounded-[6px]`}>
+              className={`w-48 bg-brand-vermilion hover:bg-brand-vermilion-dark text-white rounded-lg`}>
                 {isSubmitting ? "Adding..." : title}
             </Button>
             </div>
