@@ -5,10 +5,12 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useAuth } from '../context/AuthContext'
+import { extractApiError } from '../services/api'
+import AuthAlert from '../components/AuthAlert'
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Mail, Lock, User, Facebook, Linkedin } from 'lucide-react'
+import { Mail, Lock, User, Facebook, Linkedin, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 
@@ -20,9 +22,21 @@ export default function Signup() {
     confirmPassword: ''
   })
   const [acceptTerms, setAcceptTerms] = useState(false)
-  const [error,  setError] = useState('')
+  const [error, setError] = useState('')
+  const [errorDetails, setErrorDetails] = useState<string[]>([])
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [successMessage, setSuccessMessage] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const router = useRouter()
-  const { signup, role , isLoggedIn} = useAuth()
+  const { signup } = useAuth()
+
+  const clearMessages = () => {
+    if (error) setError('')
+    if (errorDetails.length > 0) setErrorDetails([])
+    if (successMessage) setSuccessMessage('')
+  }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
@@ -30,26 +44,84 @@ export default function Signup() {
       ...prev,
       [name]: value
     }))
+    clearMessages()
+    if (fieldErrors[name]) {
+      setFieldErrors(prev => {
+        const next = { ...prev }
+        delete next[name]
+        return next
+      })
+    }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setError('')
+    clearMessages()
+    setFieldErrors({})
+
+    const nextFieldErrors: Record<string, string> = {}
+
+    if (!formData.username.trim()) {
+      nextFieldErrors.username = 'Please enter your full name.'
+    }
+
+    if (!formData.email.trim()) {
+      nextFieldErrors.email = 'Please enter your email address.'
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      nextFieldErrors.email = 'Please enter a valid email address.'
+    }
+
+    if (!formData.password) {
+      nextFieldErrors.password = 'Please enter a password.'
+    }
+
+    if (!formData.confirmPassword) {
+      nextFieldErrors.confirmPassword = 'Please confirm your password.'
+    } else if (formData.password !== formData.confirmPassword) {
+      nextFieldErrors.confirmPassword = 'Passwords do not match.'
+    }
 
     if (!acceptTerms) {
-      setError('Please accept the terms and conditions')
+      nextFieldErrors.terms = 'Please accept the terms and conditions to continue.'
+    }
+
+    if (Object.keys(nextFieldErrors).length > 0) {
+      setFieldErrors(nextFieldErrors)
+      const values = Object.values(nextFieldErrors)
+      setError(
+        values.length === 1
+          ? values[0]
+          : 'Please check the highlighted fields below and try again.'
+      )
       return
     }
 
-    if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match')
-      return
-    }
-
+    setIsSubmitting(true)
     try {
-      await signup(formData.username, formData.email, formData.password)
+      const result = await signup(
+        formData.username.trim(),
+        formData.email.trim(),
+        formData.password
+      )
+      const msg = result.message || 'Your account has been created successfully.'
+      setSuccessMessage(msg)
+      toast.success(msg)
+
+      if (result.requiresLogin) {
+        setTimeout(() => router.push('/login'), 1200)
+      } else {
+        const target = result.role === 'admin' ? '/admin' : '/'
+        setTimeout(() => router.push(target), 600)
+      }
     } catch (err) {
-      setError('Failed to create an account')
+      const parsed = extractApiError(err, 'Unable to create your account. Please try again.')
+      setError(parsed.message)
+      setErrorDetails(parsed.details)
+      if (Object.keys(parsed.fieldErrors).length > 0) {
+        setFieldErrors(parsed.fieldErrors)
+      }
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -113,82 +185,188 @@ export default function Signup() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-4">
-              <div className="relative">
-                <User className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                <Input
-                  type="text"
-                  name="username"
-                  placeholder="Full Name"
-                  value={formData.username}
-                  onChange={handleChange}
-                  className="pl-10 rounded-[4px]"
-                  required
-                />
-              </div>
-
-              <div className="relative">
-                <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                <Input
-                  type="email"
-                  name="email"
-                  placeholder="Email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className="pl-10 rounded-[4px]"
-                  required
-                />
-              </div>
-
-              <div className="relative">
-                <Lock className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                <Input
-                  type="password"
-                  name="password"
-                  placeholder="Password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  className="pl-10 rounded-[4px]"
-                  required
-                />
-              </div>
-
-              <div className="relative">
-                <Lock className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                <Input
-                  type="password"
-                  name="confirmPassword"
-                  placeholder="Confirm Password"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  className="pl-10 rounded-[4px]"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="terms"
-                checked={acceptTerms}
-                onCheckedChange={(checked) => setAcceptTerms(checked as boolean)}
+          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+            {error && (
+              <AuthAlert
+                variant="error"
+                title="Couldn’t create account"
+                message={error}
+                details={errorDetails}
+                onDismiss={() => {
+                  setError('')
+                  setErrorDetails([])
+                }}
               />
-              <label
-                htmlFor="terms"
-                className="text-sm text-gray-600 cursor-pointer"
-              >
-                I accept the{' '}
-                <Link href="/terms" className="text-brand-vermilion hover:text-brand-vermilion-dark font-medium">
-                  terms and conditions
-                </Link>
-              </label>
+            )}
+
+            {successMessage && (
+              <AuthAlert
+                variant="success"
+                title="Account created"
+                message={successMessage}
+              />
+            )}
+
+            <div className="space-y-4">
+              <div>
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Input
+                    type="text"
+                    name="username"
+                    placeholder="Full Name"
+                    value={formData.username}
+                    onChange={handleChange}
+                    aria-invalid={Boolean(fieldErrors.username)}
+                    disabled={isSubmitting}
+                    className={`pl-10 rounded-lg ${
+                      fieldErrors.username
+                        ? 'border-brand-crimson focus-visible:ring-brand-crimson/20'
+                        : 'border-slate-200'
+                    }`}
+                    required
+                  />
+                </div>
+                {fieldErrors.username && (
+                  <p className="mt-1.5 text-xs text-brand-crimson">{fieldErrors.username}</p>
+                )}
+              </div>
+
+              <div>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Input
+                    type="email"
+                    name="email"
+                    placeholder="Email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    disabled={isSubmitting}
+                    className={`pl-10 rounded-lg ${
+                      fieldErrors.email
+                        ? 'border-brand-crimson focus-visible:ring-brand-crimson/20'
+                        : 'border-slate-200'
+                    }`}
+                    required
+                  />
+                </div>
+                {fieldErrors.email && (
+                  <p className="mt-1.5 text-xs text-brand-crimson">{fieldErrors.email}</p>
+                )}
+              </div>
+
+              <div>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Input
+                    type={showPassword ? 'text' : 'password'}
+                    name="password"
+                    placeholder="Password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    aria-invalid={Boolean(fieldErrors.password)}
+                    disabled={isSubmitting}
+                    className={`pl-10 pr-10 rounded-lg ${
+                      fieldErrors.password
+                        ? 'border-brand-crimson focus-visible:ring-brand-crimson/20'
+                        : 'border-slate-200'
+                    }`}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(prev => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand-navy transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+                {fieldErrors.password && (
+                  <p className="mt-1.5 text-xs text-brand-crimson">{fieldErrors.password}</p>
+                )}
+              </div>
+
+              <div>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    name="confirmPassword"
+                    placeholder="Confirm Password"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    aria-invalid={Boolean(fieldErrors.confirmPassword)}
+                    disabled={isSubmitting}
+                    className={`pl-10 pr-10 rounded-lg ${
+                      fieldErrors.confirmPassword
+                        ? 'border-brand-crimson focus-visible:ring-brand-crimson/20'
+                        : 'border-slate-200'
+                    }`}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(prev => !prev)}
+                    aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand-navy transition-colors"
+                  >
+                    {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+                {fieldErrors.confirmPassword && (
+                  <p className="mt-1.5 text-xs text-brand-crimson">{fieldErrors.confirmPassword}</p>
+                )}
+              </div>
             </div>
 
-            {error && <p className="text-brand-crimson text-sm">{error}</p>}
+            <div>
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="terms"
+                  checked={acceptTerms}
+                  disabled={isSubmitting}
+                  onCheckedChange={(checked) => {
+                    setAcceptTerms(checked as boolean)
+                    clearMessages()
+                    if (fieldErrors.terms) {
+                      setFieldErrors(prev => {
+                        const next = { ...prev }
+                        delete next.terms
+                        return next
+                      })
+                    }
+                  }}
+                />
+                <label
+                  htmlFor="terms"
+                  className="text-sm text-gray-600 cursor-pointer"
+                >
+                  I accept the{' '}
+                  <Link href="/terms" className="text-brand-vermilion hover:text-brand-vermilion-dark font-medium">
+                    terms and conditions
+                  </Link>
+                </label>
+              </div>
+              {fieldErrors.terms && (
+                <p className="mt-1.5 text-xs text-brand-crimson">{fieldErrors.terms}</p>
+              )}
+            </div>
 
-            <Button type="submit" className="w-full h-11 bg-brand-navy hover:bg-brand-navy-light text-white font-semibold rounded-lg">
-              Create Account
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full h-11 bg-brand-navy hover:bg-brand-navy-light text-white font-semibold rounded-lg"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Creating account...
+                </>
+              ) : (
+                'Create Account'
+              )}
             </Button>
 
             <div className="text-center">

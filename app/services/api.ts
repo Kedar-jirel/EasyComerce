@@ -19,6 +19,121 @@ export class ApiResponse<T> {
   }
 }
 
+export interface ParsedApiError {
+  message: string;
+  details: string[];
+  fieldErrors: Record<string, string>;
+}
+
+const isHtmlString = (value: string) => /^\s*<!doctype|^\s*<html/i.test(value);
+
+const normalizeStatusFailure = (payload: any): boolean => {
+  if (!payload || typeof payload !== 'object') return false;
+  if (payload.success === false) return true;
+  if (typeof payload.status === 'string') {
+    const s = payload.status.toLowerCase();
+    return s === 'error' || s === 'fail' || s === 'failed';
+  }
+  return false;
+};
+
+export const extractApiError = (
+  error: unknown,
+  fallback = 'Something went wrong. Please try again.'
+): ParsedApiError => {
+  const details: string[] = [];
+  const fieldErrors: Record<string, string> = {};
+
+  if (axios.isAxiosError(error)) {
+    if (error.code === 'ECONNABORTED') {
+      return {
+        message: 'The server took too long to respond. Please try again.',
+        details,
+        fieldErrors,
+      };
+    }
+
+    if (!error.response) {
+      return {
+        message: 'Unable to reach the server. Please check your connection and try again.',
+        details,
+        fieldErrors,
+      };
+    }
+
+    const payload = error.response.data;
+
+    if (typeof payload === 'string') {
+      const trimmed = payload.trim();
+      if (trimmed && !isHtmlString(trimmed)) {
+        return { message: trimmed, details, fieldErrors };
+      }
+      return { message: fallback, details, fieldErrors };
+    }
+
+    if (payload && typeof payload === 'object') {
+      const rawErrors = payload.errors ?? payload.validationErrors;
+
+      if (Array.isArray(rawErrors)) {
+        rawErrors.forEach((entry) => {
+          if (typeof entry === 'string' && entry.trim()) {
+            details.push(entry.trim());
+          } else if (entry && typeof entry === 'object') {
+            const msg = entry.message || entry.msg;
+            const field = entry.field || entry.path || entry.param;
+            if (typeof msg === 'string' && msg.trim()) {
+              details.push(msg.trim());
+              if (typeof field === 'string' && field.trim() && !fieldErrors[field]) {
+                fieldErrors[field] = msg.trim();
+              }
+            }
+          }
+        });
+      } else if (rawErrors && typeof rawErrors === 'object') {
+        Object.entries(rawErrors).forEach(([field, val]) => {
+          const msg = Array.isArray(val) ? val[0] : val;
+          if (typeof msg === 'string' && msg.trim()) {
+            details.push(msg.trim());
+            fieldErrors[field] = msg.trim();
+          }
+        });
+      }
+
+      const rawMessage =
+        (Array.isArray(payload.message) ? payload.message.join('. ') : payload.message) ||
+        (typeof payload.error === 'string' ? payload.error : payload.error?.message) ||
+        payload.msg ||
+        details[0];
+
+      if (typeof rawMessage === 'string' && rawMessage.trim()) {
+        const cleanMsg = rawMessage.trim();
+        const extraDetails = details.filter((d) => d !== cleanMsg);
+        return {
+          message: cleanMsg,
+          details: extraDetails,
+          fieldErrors,
+        };
+      }
+    }
+
+    if (error.response.status >= 500) {
+      return {
+        message: 'A server error occurred. Please try again in a moment.',
+        details,
+        fieldErrors,
+      };
+    }
+
+    return { message: fallback, details, fieldErrors };
+  }
+
+  if (error instanceof Error && error.message.trim()) {
+    return { message: error.message.trim(), details, fieldErrors };
+  }
+
+  return { message: fallback, details, fieldErrors };
+};
+
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 
@@ -115,10 +230,18 @@ export const login = async (
   username: string;
   email: string;
   role: string;
+  message?: string;
 }> => {
   const response = await api.post('/users/login', { email, password });
-  const { data } = response.data;
-  return data;
+  const payload = response.data;
+  if (normalizeStatusFailure(payload)) {
+    throw new Error(payload?.message || payload?.error || 'Invalid email or password.');
+  }
+  const data = payload?.data;
+  if (!data || !data.accessToken) {
+    throw new Error(payload?.message || 'Unable to log in. Please check your credentials.');
+  }
+  return { ...data, message: payload?.message };
 };
 
 export const register = async (
@@ -126,16 +249,24 @@ export const register = async (
   email: string,
   password: string
 ): Promise<{
-  accessToken: string;
-  refreshToken: string;
-  id: number;
-  username: string;
-  email: string;
-  role: string;
+  accessToken?: string;
+  refreshToken?: string;
+  id?: number;
+  username?: string;
+  email?: string;
+  role?: string;
+  message?: string;
 }> => {
   const response = await api.post('/users/register', { username, email, password });
-  const { data } = response.data;
-  return data;
+  const payload = response.data;
+  if (normalizeStatusFailure(payload)) {
+    throw new Error(payload?.message || payload?.error || 'Unable to create your account.');
+  }
+  const data = payload?.data && typeof payload.data === 'object' ? payload.data : {};
+  if (!data.accessToken && !payload?.message && !data.id && !data.email) {
+    throw new Error('Unable to create your account. Please try again.');
+  }
+  return { ...data, message: payload?.message };
 };
 
 export const addRating = async (

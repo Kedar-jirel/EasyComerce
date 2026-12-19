@@ -11,11 +11,17 @@ type User = {
   role: string
 }
 
+type AuthResult = {
+  role?: string
+  message?: string
+  requiresLogin?: boolean
+}
+
 type AuthContextType = {
   user: User | null
   isLoggedIn: boolean
-  login: (email: string, password: string) => Promise<void>
-  signup: (username: string, email: string, password: string) => Promise<void>
+  login: (email: string, password: string) => Promise<AuthResult>
+  signup: (username: string, email: string, password: string) => Promise<AuthResult>
   logout: () => void
   authToken: string
   role:String,
@@ -44,7 +50,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [])
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string): Promise<AuthResult> => {
     try {
       const response = await apiLogin(email, password)
       setUser(response)
@@ -53,27 +59,40 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setAuthToken(response.accessToken)
       setUserRole(response.role)
       setIsLoggedIn(true)
+      return { role: response.role, message: response.message }
     } catch (error) {
       console.error('Login failed:', error)
       throw error
     }
   }
 
-  const signup = async (username: string, email: string, password: string) => {
+  const signup = async (username: string, email: string, password: string): Promise<AuthResult> => {
     try {
       const response = await apiRegister(username, email, password)
-      console.log(response);
-      setUser(response)
-      sessionStorage.setItem('user', JSON.stringify(response))
-      sessionStorage.setItem('token', response.accessToken)
-      setAuthToken(response.accessToken)
-      setUserRole(response.role)
-      setIsLoggedIn(true)
-        if(role === 'admin'){
-          router.push('/admin')
-        }else{
-          router.push('/')
+      if (response.accessToken && response.id !== undefined) {
+        const signedUpUser: User = {
+          id: response.id,
+          username: response.username || username,
+          email: response.email || email,
+          role: response.role || 'user',
         }
+        setUser(signedUpUser)
+        sessionStorage.setItem('user', JSON.stringify(signedUpUser))
+        sessionStorage.setItem('token', response.accessToken)
+        setAuthToken(response.accessToken)
+        setUserRole(signedUpUser.role)
+        setIsLoggedIn(true)
+        return {
+          role: signedUpUser.role,
+          message: response.message,
+          requiresLogin: false,
+        }
+      }
+      return {
+        role: response.role,
+        message: response.message,
+        requiresLogin: true,
+      }
     } catch (error) {
       console.error('Signup failed:', error)
       throw error

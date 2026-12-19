@@ -5,17 +5,22 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useAuth } from '../context/AuthContext'
+import { extractApiError } from '../services/api'
+import AuthAlert from '../components/AuthAlert'
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Mail, Lock, Facebook, Linkedin } from 'lucide-react'
+import { Mail, Lock, Facebook, Linkedin, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 function LoginContent() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(false)
   const [error, setError] = useState('')
+  const [errorDetails, setErrorDetails] = useState<string[]>([])
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const router = useRouter()
   const searchParams = useSearchParams()
   const { login, isLoggedIn ,role} = useAuth()
@@ -33,26 +38,28 @@ function LoginContent() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    setErrorDetails([])
+    setIsSubmitting(true)
     try {
-      await login(email, password)
-      handleRedirect()
+      const result = await login(email.trim(), password)
+      handleRedirect(result.role)
     } catch (err) {
-      setError('Failed to log in')
+      const parsed = extractApiError(err, 'Invalid email or password. Please try again.')
+      setError(parsed.message)
+      setErrorDetails(parsed.details)
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
-  const handleRedirect = () => {
+  const handleRedirect = (resolvedRole?: string) => {
+    const activeRole = resolvedRole ?? role
     if (action === 'addToCart') {
       router.push(`${redirect}`)
+    } else if (activeRole === 'admin') {
+      router.push('/admin')
     } else {
-      if(role =='admin'){
-        router.push('/admin')
-      }else{
-
-        console.log("ReachedHere")
-        console.log(redirect)
-        router.push(redirect)
-      }
+      router.push(redirect)
     }
   }
 
@@ -116,30 +123,59 @@ function LoginContent() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {error && (
+              <AuthAlert
+                variant="error"
+                title="Couldn’t sign in"
+                message={error}
+                details={errorDetails}
+                onDismiss={() => {
+                  setError('')
+                  setErrorDetails([])
+                }}
+              />
+            )}
+
             <div className="space-y-4">
               <div className="relative">
-                <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <Input
                   type="email"
                   placeholder="Email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10 rounded-[4px]"
+                  disabled={isSubmitting}
+                  onChange={(e) => {
+                    setEmail(e.target.value)
+                    if (error) setError('')
+                  }}
+                  className="pl-10 rounded-lg border-slate-200"
                   required
                 />
               </div>
 
               <div className="relative">
-                <Lock className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <Input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   placeholder="Password"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 rounded-[4px]"
+                  disabled={isSubmitting}
+                  onChange={(e) => {
+                    setPassword(e.target.value)
+                    if (error) setError('')
+                  }}
+                  className="pl-10 pr-10 rounded-lg border-slate-200"
                   required
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(prev => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand-navy transition-colors"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
               </div>
             </div>
 
@@ -165,10 +201,19 @@ function LoginContent() {
               </Link>
             </div>
 
-            {error && <p className="text-brand-crimson text-sm">{error}</p>}
-
-            <Button type="submit" className="w-full h-11 bg-brand-navy hover:bg-brand-navy-light text-white font-semibold rounded-lg">
-              Login
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full h-11 bg-brand-navy hover:bg-brand-navy-light text-white font-semibold rounded-lg"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Signing in...
+                </>
+              ) : (
+                'Login'
+              )}
             </Button>
 
             <div className="text-center">
