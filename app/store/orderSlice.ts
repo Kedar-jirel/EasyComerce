@@ -17,11 +17,9 @@ const initialState: CartState = {
   error: null,
 };
 
-export const fetchAllOrders = createAsyncThunk('cart/fetchOrder', async (status:string) => {
-  const cart = await getOrders(status);
-  console.log("Crts");
- console.log(cart)
-  return cart;
+export const fetchAllOrders = createAsyncThunk('cart/fetchOrder', async (status: string) => {
+  const orders = await getOrders(status);
+  return Array.isArray(orders) ? orders : [];
 });
 
 
@@ -49,25 +47,12 @@ export const orderSlice = createSlice({
       })
       .addCase(fetchAllOrders.fulfilled, (state, action) => {
         state.status = 'succeeded'
-        state.orders = action.payload; // Ensures Immer compatibility
+        state.orders = Array.isArray(action.payload) ? action.payload : [];
       })
       .addCase(fetchAllOrders.rejected, (state, action) => {
         state.status = 'failed';
-        state.error = action.error.message || 'Failed to fetch cart';
-      }
-    )
-
-  //  .addCase(updateOrder.fulfilled, (state, action) => {
-  //       const index = state.orders.findIndex((order) => order.id === action.payload.id);
-  //       if (index !== -1) {
-  //         state.orders[index] = action.payload;
-  //       }
-  //       state.status = 'succeeded';
-  //     })
-  //     .addCase(updateOrder.rejected, (state, action) => {
-  //       state.status = 'failed';
-  //       state.error = action.payload as string;
-  //     });
+        state.error = action.error.message || 'Failed to fetch orders';
+      });
   }
   
 });

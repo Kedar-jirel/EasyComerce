@@ -20,6 +20,7 @@ type AuthResult = {
 type AuthContextType = {
   user: User | null
   isLoggedIn: boolean
+  isAuthReady: boolean
   login: (email: string, password: string) => Promise<AuthResult>
   signup: (username: string, email: string, password: string) => Promise<AuthResult>
   logout: () => void
@@ -33,20 +34,28 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null)
   const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [isAuthReady, setIsAuthReady] = useState(false)
   const [authToken, setAuthToken] = useState('')
   const [role, setUserRole] = useState('')
   const router = useRouter()
 
 
   useEffect(() => {
-    const storedUser = sessionStorage.getItem('user')
-    const storedToken = sessionStorage.getItem('token')
-    if (storedUser && storedToken) {
-      const parsedUser = JSON.parse(storedUser)
-      setUser(parsedUser)
-      setUserRole(parsedUser?.role ?? null)
-      setAuthToken(storedToken)
-      setIsLoggedIn(true)
+    try {
+      const storedUser = sessionStorage.getItem('user')
+      const storedToken = sessionStorage.getItem('token')
+      if (storedUser && storedToken) {
+        const parsedUser = JSON.parse(storedUser)
+        setUser(parsedUser)
+        setUserRole(parsedUser?.role ?? '')
+        setAuthToken(storedToken)
+        setIsLoggedIn(true)
+      }
+    } catch {
+      sessionStorage.removeItem('user')
+      sessionStorage.removeItem('token')
+    } finally {
+      setIsAuthReady(true)
     }
   }, [])
 
@@ -101,6 +110,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = () => {
     setUser(null)
+    setUserRole('')
     setIsLoggedIn(false)
     sessionStorage.removeItem('user')
     sessionStorage.removeItem('token')
@@ -108,7 +118,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }
   
   return (
-    <AuthContext.Provider value={{ user, isLoggedIn, login, signup, logout, authToken, role, setAuthToken }}>
+    <AuthContext.Provider value={{ user, isLoggedIn, isAuthReady, login, signup, logout, authToken, role, setAuthToken }}>
       {children}
     </AuthContext.Provider>
   )

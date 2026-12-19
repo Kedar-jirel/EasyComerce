@@ -1,186 +1,188 @@
-"use client";
+'use client'
 
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@/app/store/store";
-import { createProduct, fetchProducts, deleteProduct, Product } from "@/app/store/productsSlice";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Trash2, PencilIcon } from "lucide-react";
-import { toast } from "sonner";
-import ConfirmDialog from "@/app/components/ConfirmDialog";
-import { formatPrice } from "@/lib/format";
+import { useEffect, useMemo, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { AppDispatch, RootState } from '@/app/store/store'
+import {
+  createProduct,
+  updateProduct,
+  fetchProducts,
+  deleteProduct,
+  Product,
+} from '@/app/store/productsSlice'
+import { extractApiError } from '@/app/services/api'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Trash2, PencilIcon, RefreshCw } from 'lucide-react'
+import { toast } from 'sonner'
+import ConfirmDialog from '@/app/components/ConfirmDialog'
+import { formatPrice } from '@/lib/format'
+
+const categories = [
+  'Electronics',
+  'Fashion',
+  'Home & Garden',
+  'Sports',
+  'Toys & Hobbies',
+  'Health & Beauty',
+  'Automotive',
+  'Industrial',
+]
+
+const emptyProduct: Product = {
+  name: '',
+  price: 0,
+  description: '',
+  category: '',
+  image: '',
+  videoId: '',
+  stock: 0,
+  trending: false,
+  foryou: false,
+}
+
+const PRODUCTS_PER_PAGE = 5
 
 export default function AdminProducts() {
-  const dispatch = useDispatch<AppDispatch>();
+  const dispatch = useDispatch<AppDispatch>()
 
-  const categories = [
-  'Electronics', 'Fashion', 'Home & Garden', 'Sports', 'Toys & Hobbies', 'Health & Beauty', 'Automotive', 'Industrial'
-  ]
+  const products = useSelector((state: RootState) => state.products.list)
+  const status = useSelector((state: RootState) => state.products.status)
+  const error = useSelector((state: RootState) => state.products.error)
 
-  const products = useSelector((state: RootState) => state.products.list);
-  const status = useSelector((state: RootState) => state.products.status);
-  const error = useSelector((state: RootState) => state.products.error);
-  const [title, setButtonTitle] = useState<String>("Add New Product");
-  const [product, setProduct] = useState<Product>({
-    name: "",
-    price: 0,
-    description: "",
-    category: "",
-    image: "",
-    videoId: "",
-    trending: false,
-    foryou: false
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [productsPerPage] = useState(5);  // You can change this number
-  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+  const [product, setProduct] = useState<Product>(emptyProduct)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null)
 
+  const isEditing = Boolean(product.id)
 
+  useEffect(() => {
+    dispatch(fetchProducts())
+  }, [dispatch])
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    const checked = (e.target as HTMLInputElement).checked;
-    const type = (e.target as HTMLInputElement).type;
+  const orderedProducts = useMemo(() => [...products].reverse(), [products])
+  const totalPages = Math.max(1, Math.ceil(orderedProducts.length / PRODUCTS_PER_PAGE))
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages)
+    }
+  }, [currentPage, totalPages])
+
+  const currentProducts = useMemo(() => {
+    const start = (currentPage - 1) * PRODUCTS_PER_PAGE
+    return orderedProducts.slice(start, start + PRODUCTS_PER_PAGE)
+  }, [orderedProducts, currentPage])
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target
     setProduct((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
-    }));
-  };
+      [name]: name === 'price' || name === 'stock' ? (value === '' ? 0 : Number(value)) : value,
+    }))
+  }
 
-  const handleCheckboxChange = (name: string, checked: boolean) => {
-
+  const handleCheckboxChange = (name: 'trending' | 'foryou', checked: boolean) => {
     setProduct((prev) => ({
       ...prev,
       [name]: checked,
-    }));
-  };
+    }))
+  }
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setProduct((prev) => ({
-          ...prev,
-          image: file.name, // or the file URL after uploading it to a server
-        }));
-      };
-      reader.readAsDataURL(file);
-    }
-  };
+  const handleEdit = (selected: Product) => {
+    setProduct({
+      id: selected.id,
+      name: selected.name || '',
+      price: Number(selected.price ?? 0),
+      description: selected.description || '',
+      category: selected.category || '',
+      image: selected.image || '',
+      videoId: selected.videoId || '',
+      stock: Number(selected.stock ?? 0),
+      trending: Boolean(selected.trending),
+      foryou: Boolean(selected.foryou),
+    })
+  }
 
-  const handleEdit = (product: Product) => {
-    console.log(product);
-    setProduct(product);
-    setButtonTitle("Update Product")
-  };
-
-
-  const handleDelete = (productId: string) => {
-    setDeleteTargetId(productId);
-  };
+  const handleCancel = () => {
+    setProduct(emptyProduct)
+  }
 
   const confirmDelete = () => {
-    if (!deleteTargetId) return;
-    const id = deleteTargetId;
-    setDeleteTargetId(null);
+    if (!deleteTargetId) return
+    const id = deleteTargetId
+    setDeleteTargetId(null)
     dispatch(deleteProduct(id))
       .unwrap()
       .then(() => {
-        toast.success("Product deleted successfully");
-        dispatch(fetchProducts());
+        toast.success('Product deleted successfully')
+        dispatch(fetchProducts())
       })
-      .catch((err: Error) => toast.error("Failed to delete product: " + err.message));
-  };
+      .catch((err) => {
+        toast.error(extractApiError(err, 'Failed to delete product.').message)
+      })
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+    e.preventDefault()
+
     if (
-      !product.name ||
-      !product.price ||
-      !product.description ||
-      !product.category ||
-      !product.image
+      !product.name.trim() ||
+      Number(product.price) <= 0 ||
+      !product.description?.trim() ||
+      !product.category?.trim() ||
+      !product.image.trim()
     ) {
-      toast.error("Please fill out all required fields.");
-      return;
+      toast.error('Please fill out name, positive price, description, category, and image URL.')
+      return
     }
-    
-    setIsSubmitting(true);
+
+    const payload: Product = {
+      ...product,
+      name: product.name.trim(),
+      description: product.description.trim(),
+      category: product.category.trim(),
+      image: product.image.trim(),
+      videoId: product.videoId?.trim() || '',
+      price: Number(product.price),
+      stock: Number(product.stock ?? 0),
+    }
+
+    setIsSubmitting(true)
     try {
-      // Dispatch the action to add the product to the Redux store
-      await dispatch(createProduct(product)).unwrap(); // Assuming createProduct is async
-      toast.success(title === "Update Product" ? "Product updated successfully" : "Product added successfully");
-      // Reset the form after successful submission
-      setProduct({
-        name: "",
-        price: 0,
-        description: "",
-        category: "",
-        image: "",
-        videoId: "",
-        trending:false,
-        foryou: false
-      });
-      setButtonTitle("Add New Product");
-      dispatch(fetchProducts());
-    } catch (error) {
-      toast.error("Failed to save product.");
+      if (isEditing) {
+        await dispatch(updateProduct(payload)).unwrap()
+        toast.success('Product updated successfully')
+      } else {
+        await dispatch(createProduct(payload)).unwrap()
+        toast.success('Product added successfully')
+      }
+      setProduct(emptyProduct)
+      dispatch(fetchProducts())
+    } catch (err) {
+      toast.error(extractApiError(err, 'Failed to save product.').message)
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
-
-  useEffect(() => {
-    dispatch(fetchProducts());
-  }, [dispatch]);
-
-  if (status === "loading") {
-    return <div>Loading products....</div>;
   }
-
-  if (status === "failed") {
-    return <div>Error: {error}</div>;
-  }
-
-  // Pagination Logic
-  const indexOfLastProduct = currentPage * productsPerPage;
-  const indexOfFirstProduct = indexOfLastProduct - productsPerPage;
-  const currentProducts = products.slice(indexOfFirstProduct, indexOfLastProduct);
-
-  const totalPages = Math.ceil(products.length / productsPerPage);
-
-  const handlePageChange = (pageNumber: number) => {
-    setCurrentPage(pageNumber);
-  };
-
-  const handleCancel = () => {
-    setProduct({
-      name: "",
-      price: 0,
-      description: "",
-      category: "",
-      image: "",
-    });
-    setButtonTitle("Add New Product"); // Reset the button title
-  };
-
 
   return (
-    <div className="flex gap-6 p-6">
-      {/* Add Product Form */}
-      <div className="w-1/3 bg-white rounded-[6px]  p-6">
-        <h2 className="text-2xl font-semibold mb-6">{title}</h2>
+    <div className="flex flex-col lg:flex-row gap-6">
+      <div className="w-full lg:w-[380px] shrink-0 bg-white border border-slate-200 rounded-xl p-6 h-fit">
+        <h2 className="font-display text-xl font-bold text-brand-navy mb-5">
+          {isEditing ? 'Update Product' : 'Add New Product'}
+        </h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="name" className="block mb-1">
+            <label htmlFor="name" className="block text-sm font-medium text-brand-navy mb-1">
               Product Name
             </label>
             <Input
-            className="rounded-[4px]"
+              className="rounded-lg border-slate-200"
               type="text"
               id="name"
               name="name"
@@ -189,244 +191,277 @@ export default function AdminProducts() {
               required
             />
           </div>
-          <div>
-            <label htmlFor="price" className="block mb-1">
-              Price
-            </label>
-            <Input
-              className="rounded-[4px]"
-              type="number"
-              id="price"
-              name="price"
-              value={product.price}
-              onChange={handleChange}
-              required
-            />
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="price" className="block text-sm font-medium text-brand-navy mb-1">
+                Price (Rs.)
+              </label>
+              <Input
+                className="rounded-lg border-slate-200 tabular-nums"
+                type="number"
+                min="0"
+                step="0.01"
+                id="price"
+                name="price"
+                value={product.price}
+                onChange={handleChange}
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="stock" className="block text-sm font-medium text-brand-navy mb-1">
+                Stock
+              </label>
+              <Input
+                className="rounded-lg border-slate-200 tabular-nums"
+                type="number"
+                min="0"
+                step="1"
+                id="stock"
+                name="stock"
+                value={product.stock ?? 0}
+                onChange={handleChange}
+              />
+            </div>
           </div>
+
           <div>
-            <label htmlFor="description" className="block mb-1">
-              Youtube Video Id
-            </label>
-            <Input
-              className="rounded-[4px]"
-              type="text"
-              id="description"
-              name="description"
-              value={product.description}
-              onChange={handleChange}
-              required
-            />
-          </div>
-          <div>
-            <label htmlFor="videoId" className="block mb-1">
+            <label htmlFor="description" className="block text-sm font-medium text-brand-navy mb-1">
               Description
             </label>
+            <textarea
+              id="description"
+              name="description"
+              value={product.description || ''}
+              onChange={handleChange}
+              rows={3}
+              required
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-brand-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="videoId" className="block text-sm font-medium text-brand-navy mb-1">
+              YouTube Video ID (optional)
+            </label>
             <Input
-              className="rounded-[4px]"
+              className="rounded-lg border-slate-200"
               type="text"
               id="videoId"
               name="videoId"
-              value={product.videoId}
+              placeholder="e.g. dQw4w9WgXcQ"
+              value={product.videoId || ''}
               onChange={handleChange}
-              required
             />
           </div>
-           <div>
-            <label htmlFor="category" className="block mb-1">
+
+          <div>
+            <label htmlFor="category" className="block text-sm font-medium text-brand-navy mb-1">
               Category
             </label>
             <select
               id="category"
               name="category"
-              value={product.category}
+              value={product.category || ''}
               onChange={handleChange}
               required
-              className="w-full p-2 border border-gray-300 rounded-[4px]"
+              className="w-full h-10 px-3 border border-slate-200 rounded-lg text-sm bg-white text-brand-navy"
             >
-              <option value="" disabled>Select a category</option>
-              {categories.map((category, index) => (
-                <option key={index} value={category}>
-                  {category}
+              <option value="" disabled>
+                Select a category
+              </option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
                 </option>
               ))}
             </select>
           </div>
+
           <div>
-            <label htmlFor="image" className="block mb-1">
-              Image
+            <label htmlFor="image" className="block text-sm font-medium text-brand-navy mb-1">
+              Image URL
             </label>
             <Input
-              // className="rounded-[4px]"
+              className="rounded-lg border-slate-200"
               type="text"
               id="image"
               name="image"
+              placeholder="https://..."
               value={product.image}
               onChange={handleChange}
               required
             />
           </div>
-          {/* <div>
-            <label htmlFor="image" className="block mb-1">
-              Image
-            </label>
-            <div className="flex items-center">
-          <Input
-            type="text"
-            id="image"
-            name="image"
-            readOnly= {false}
-            value={product.image || ""}
-            // disabled
-            className="w-full mr-2"
-          />
-          <Button
-            onClick={() => document.getElementById("imageInput")?.click()}
-            type="button"
-            className="bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            Choose Image
-          </Button>
-          <input
-            id="imageInput"
-            type="file"
-            accept="image/*"
-            onChange={handleImageChange}
-            className="hidden"
-          />
-        </div>
-          </div> */}
-         <div className="flex items-center space-x-2">
-  <Checkbox
-    id="isTrending"
-    name="isTrending"
-    checked={product.trending ?? false}
-    onCheckedChange={(checked) => handleCheckboxChange("trending", !!checked)}
-  />
-  <label htmlFor="isTrending">Trending Product</label>
-</div>
-<div className="flex items-center space-x-2">
-  <Checkbox
-    id="isForYou"
-    name="isForYou"
-    checked={product.foryou ?? false}
-    onCheckedChange={(checked) => handleCheckboxChange("foryou", !!checked)}
-  />
-  <label htmlFor="isForYou">For You Product</label>
-</div>
-          <div className="flex space-x-4">
-       <Button
-            type="button"
-            onClick={handleCancel}
-            className="w-48 bg-gray-400 hover:bg-gray-500 text-white rounded-[6px]"
-          >
-            Cancel
-          </Button>
-          <Button 
-              onClick={handleSubmit}
-              type="submit" 
-              disabled={isSubmitting}
-              className={`w-48 bg-brand-vermilion hover:bg-brand-vermilion-dark text-white rounded-lg`}>
-                {isSubmitting ? "Adding..." : title}
-            </Button>
+
+          <div className="flex items-center gap-6 pt-1">
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="isTrending"
+                checked={Boolean(product.trending)}
+                onCheckedChange={(checked) => handleCheckboxChange('trending', Boolean(checked))}
+              />
+              <label htmlFor="isTrending" className="text-sm text-brand-navy cursor-pointer">
+                Trending
+              </label>
             </div>
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="isForYou"
+                checked={Boolean(product.foryou)}
+                onCheckedChange={(checked) => handleCheckboxChange('foryou', Boolean(checked))}
+              />
+              <label htmlFor="isForYou" className="text-sm text-brand-navy cursor-pointer">
+                For You
+              </label>
+            </div>
+          </div>
+
+          <div className="flex gap-3 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleCancel}
+              className="flex-1 rounded-lg border-slate-200"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex-1 bg-brand-vermilion hover:bg-brand-vermilion-dark text-white rounded-lg"
+            >
+              {isSubmitting ? 'Saving...' : isEditing ? 'Update' : 'Add Product'}
+            </Button>
+          </div>
         </form>
       </div>
 
-      {/* Product List with Pagination */}
-      <div className="w-2/3 bg-white rounded-[6px] p-6">
-        <h2 className="text-2xl font-semibold mb-6">Product List</h2>
-        <div className="space-y-4">
-          {products.length === 0 ? (
-            <p>No products found matching your search criteria.</p>
-          ) : (
-            <div className="container">
-              <table className="table-auto w-full border-collapse border border-gray-300">
-                <thead className="bg-gray-200">
+      <div className="flex-1 min-w-0 bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-xl font-bold text-brand-navy">Product List</h2>
+            <p className="text-xs text-brand-slate tabular-nums">
+              {products.length} product{products.length === 1 ? '' : 's'}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => dispatch(fetchProducts())}
+            className="rounded-lg"
+          >
+            <RefreshCw className="h-4 w-4 mr-1.5" />
+            Refresh
+          </Button>
+        </div>
+
+        {status === 'failed' && (
+          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-brand-crimson">
+            Error loading products: {error}
+          </div>
+        )}
+
+        {status === 'loading' && products.length === 0 ? (
+          <div className="py-12 text-center text-sm text-brand-slate">Loading products...</div>
+        ) : products.length === 0 ? (
+          <div className="py-12 text-center text-sm text-brand-slate">
+            No products found in the backend catalog yet.
+          </div>
+        ) : (
+          <>
+            <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <table className="w-full text-sm border-collapse">
+                <thead className="bg-slate-50 border-b border-slate-200 text-left text-brand-slate">
                   <tr>
-                    <th className="border border-gray-300 px-4 py-2">Image</th>
-                    <th className="border border-gray-300 px-4 py-2">Name</th>
-                    <th className="border border-gray-300 px-4 py-2">Price</th>
-                    <th className="border border-gray-300 px-4 py-2">Description</th>
-                    <th className="border border-gray-300 px-4 py-2"></th>
-                    <th className="border border-gray-300 px-4 py-2"></th>
+                    <th className="px-4 py-3 font-medium">Image</th>
+                    <th className="px-4 py-3 font-medium">Name</th>
+                    <th className="px-4 py-3 font-medium">Category</th>
+                    <th className="px-4 py-3 font-medium">Price</th>
+                    <th className="px-4 py-3 font-medium">Description</th>
+                    <th className="px-4 py-3 font-medium text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody>
-                  {currentProducts.reverse().map((product) => (
-                    <tr key={product.id}>
-                      <td className="border border-gray-300 px-4 py-2">
+                <tbody className="divide-y divide-slate-200">
+                  {currentProducts.map((item) => (
+                    <tr key={item.id || item.name} className="hover:bg-slate-50/70">
+                      <td className="px-4 py-3">
                         <img
-                          src={product.image || "/placeholder.svg"}
-                          alt={product.name}
-                          className="w-20 h-20 object-cover rounded-[6px]"
+                          src={item.image || '/placeholder.svg'}
+                          alt={item.name}
+                          referrerPolicy="no-referrer"
+                          className="w-14 h-14 object-cover rounded-lg border border-slate-200"
                         />
                       </td>
-                      <td className="border border-gray-300 px-4 py-2">{product.name}</td>
-                      <td className="border border-gray-300 px-4 py-2 tabular-nums">{formatPrice(product.price)}</td>
-                      <td className="border border-gray-300 px-4 py-2 text-left">
-                        {product.description}
+                      <td className="px-4 py-3 font-medium text-brand-navy">{item.name}</td>
+                      <td className="px-4 py-3 text-brand-slate whitespace-nowrap">
+                        {item.category || '—'}
                       </td>
-                      <td className="border border-gray-300 px-4 py-2">
-                        <button
-                          onClick={() =>  {
-                            handleDelete(product.id!);
-                          }}
-                          className="text-red-500 hover:text-red-700"
-                        >
-                          <Trash2 size={20} />
-                        </button>
+                      <td className="px-4 py-3 tabular-nums font-medium text-brand-navy whitespace-nowrap">
+                        {formatPrice(item.price)}
                       </td>
-                      <td className="border border-gray-300 px-4 py-2">
-                        <button
-                          onClick={() => {
-                            handleEdit(product);
-                          }}
-                          className="text-brand-navy hover:text-brand-vermilion"
-                        >
-                          <PencilIcon size={20} />
-                        </button>
+                      <td className="px-4 py-3 text-brand-slate max-w-xs truncate">
+                        {item.description || '—'}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleEdit(item)}
+                            aria-label={`Edit ${item.name}`}
+                            className="p-1.5 rounded-md text-brand-navy hover:bg-slate-100 hover:text-brand-vermilion transition-colors"
+                          >
+                            <PencilIcon className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => item.id && setDeleteTargetId(item.id)}
+                            aria-label={`Delete ${item.name}`}
+                            className="p-1.5 rounded-md text-brand-crimson hover:bg-red-50 transition-colors"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-
-              {/* Pagination Controls */}
-              <div className="flex justify-between mt-4">
-                <button
-                  onClick={() => handlePageChange(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="bg-gray-300 px-4 py-2 rounded"
-                >
-                  Previous
-                </button>
-                <div className="flex space-x-2">
-                  {[...Array(totalPages)].map((_, index) => (
-                    <button
-                      key={index}
-                      onClick={() => handlePageChange(index + 1)}
-                      className={`px-4 py-2 rounded-lg ${currentPage === index + 1 ? 'bg-brand-navy text-white' : 'bg-slate-200 text-brand-navy'}`}
-                    >
-                      {index + 1}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className="bg-gray-300 px-4 py-2 rounded"
-                >
-                  Next
-                </button>
-              </div>
             </div>
-          )}
-        </div>
+
+            <div className="flex items-center justify-between pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+              >
+                Previous
+              </Button>
+              <span className="text-xs text-brand-slate tabular-nums">
+                Page {currentPage} of {totalPages}
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+              >
+                Next
+              </Button>
+            </div>
+          </>
+        )}
       </div>
+
       <ConfirmDialog
         open={Boolean(deleteTargetId)}
         onOpenChange={(open) => {
-          if (!open) setDeleteTargetId(null);
+          if (!open) setDeleteTargetId(null)
         }}
         title="Delete product?"
         description="Are you sure you want to delete this product? This action cannot be undone."
@@ -434,5 +469,5 @@ export default function AdminProducts() {
         onConfirm={confirmDelete}
       />
     </div>
-  );
+  )
 }

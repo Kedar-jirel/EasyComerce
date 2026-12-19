@@ -10,8 +10,10 @@ export interface OrderDetail{
     cart?: Cart,
     status?: String,
     shippingDetails? : ShippingInfo,
-    priceDetails?: PriceDetail
-    user?: User
+    priceDetails?: PriceDetail,
+    user?: User,
+    createdAt?: string,
+    updatedAt?: string,
 }
 
 export interface ShippingInfo{

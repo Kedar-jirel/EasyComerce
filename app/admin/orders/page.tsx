@@ -1,51 +1,73 @@
-"use client";
+'use client'
 
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@/app/store/store";
-import { fetchAllCarts } from "@/app/store/cartSlice";
-import AllOrders from "./tab/all/page";
+import { useEffect, useMemo, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { AppDispatch, RootState } from '@/app/store/store'
+import { fetchAllOrders } from '@/app/store/orderSlice'
+import { fetchProducts } from '@/app/store/productsSlice'
+import { fetchUsers } from '@/app/store/usersSlice'
+import { formatPrice } from '@/lib/format'
+import AllOrders from './tab/all/page'
 
+const tabs = ['All', 'New', 'On delivery', 'Completed', 'Canceled']
 
 export default function AdminOrders() {
+  const dispatch = useDispatch<AppDispatch>()
+  const [activeTab, setActiveTab] = useState('All')
 
-  const [activeTab, setActiveTab] = useState("All");
-  
-  const renderTabContent = () => {
-    return <AllOrders type={activeTab} />;
-  };
+  const orders = useSelector((state: RootState) => state.orders.orders)
+  const products = useSelector((state: RootState) => state.products.list)
+  const users = useSelector((state: RootState) => state.users.list)
+
+  useEffect(() => {
+    dispatch(fetchAllOrders('All'))
+    dispatch(fetchProducts())
+    dispatch(fetchUsers())
+  }, [dispatch])
+
+  const totalRevenue = useMemo(
+    () =>
+      orders.reduce(
+        (sum, order) =>
+          sum +
+          Number(order.priceDetails?.totalPrice ?? 0) +
+          Number(order.priceDetails?.shippingCharge ?? 0),
+        0
+      ),
+    [orders]
+  )
+
+  const cards = [
+    { title: 'Total Order Value', value: formatPrice(totalRevenue), note: 'From live orders' },
+    { title: 'Total Orders', value: orders.length.toLocaleString('en-NP'), note: 'All statuses' },
+    { title: 'Catalog Products', value: products.length.toLocaleString('en-NP'), note: 'Live items' },
+    { title: 'Total Users', value: users.length.toLocaleString('en-NP'), note: 'Registered accounts' },
+  ]
 
   return (
-    <div className="p-6">
-        <div className="grid grid-cols-4 gap-4 mb-6">
-        {[
-          { title: "Total Order", value: "Rs. 712,241", change: "4.7%", positive: true },
-          { title: "Total Products", value: "882", change: "1.2%", positive: true },
-          { title: "Total Customers", value: "4,213", change: "3.2%", positive: true }
-        ].map((card, index) => (
-          <div key={index} className="p-4 bg-white rounded-[6px]">
-            <h3 className="text-sm font-medium text-gray-600">{card.title}</h3>
-            <div className="mt-2 text-2xl font-bold text-gray-800">{card.value}</div>
-            <div
-              className={`mt-1 text-sm ${
-                card.positive ? "text-green-500" : "text-red-500"
-              }`}
-            >
-              {card.change} from last week
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {cards.map((card) => (
+          <div key={card.title} className="p-5 bg-white border border-slate-200 rounded-xl">
+            <h3 className="text-sm font-medium text-brand-slate">{card.title}</h3>
+            <div className="mt-2 text-2xl font-bold text-brand-navy tabular-nums">
+              {card.value}
             </div>
+            <p className="mt-1 text-xs text-slate-400">{card.note}</p>
           </div>
         ))}
       </div>
-      {/* Tabs */}
-      <div className="flex space-x-4 mb-6">
-        {["All", "New","On delivery", "Completed", "Canceled", ].map((tab) => (
+
+      <div className="flex flex-wrap gap-2">
+        {tabs.map((tab) => (
           <button
             key={tab}
+            type="button"
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 text-sm font-medium rounded-lg ${
+            className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
               activeTab === tab
-                ? "bg-brand-navy text-white"
-                : "bg-slate-100 text-brand-slate hover:bg-slate-200 hover:text-brand-navy"
+                ? 'bg-brand-navy text-white'
+                : 'bg-slate-100 text-brand-slate hover:bg-slate-200 hover:text-brand-navy'
             }`}
           >
             {tab}
@@ -53,8 +75,9 @@ export default function AdminOrders() {
         ))}
       </div>
 
-      {/* Render the content of the active tab */}
-      <div className="bg-white p-4 rounded-[6px] ">{renderTabContent()}</div>
+      <div className="bg-white border border-slate-200 p-4 rounded-xl">
+        <AllOrders type={activeTab} />
+      </div>
     </div>
-  );
+  )
 }

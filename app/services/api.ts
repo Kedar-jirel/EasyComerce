@@ -161,8 +161,8 @@ api.interceptors.request.use(
 
 export const getProducts = async (): Promise<Product[]> => {
   const response = await api.get('/products');
-  const { data } = response.data;
-  return data;
+  const data = response.data?.data ?? response.data;
+  return Array.isArray(data) ? data : [];
 };
 
 export const getProductById = async (id: String): Promise<Product> => {
@@ -198,8 +198,8 @@ export const getCart = async (): Promise<Cart> => {
 
 export const getOrders = async (type: string): Promise<OrderDetail[]> => {
   const response = await api.post('/orders', { type });
-  const { data } = response.data;
-  return data;
+  const data = response.data?.data ?? response.data;
+  return Array.isArray(data) ? data : [];
 };
 
 export const addToYourCart = async (productId: String, quantity: number): Promise<Cart> => {
@@ -267,6 +267,21 @@ export const register = async (
     throw new Error('Unable to create your account. Please try again.');
   }
   return { ...data, message: payload?.message };
+};
+
+export const forgotPassword = async (
+  email: string
+): Promise<{ message: string }> => {
+  const response = await api.post('/users/forgot-password', { email });
+  const payload = response.data;
+  if (normalizeStatusFailure(payload)) {
+    throw new Error(payload?.message || payload?.error || 'Unable to process password reset request.');
+  }
+  return {
+    message:
+      payload?.message ||
+      'If an account exists for that email, a password reset link has been sent.',
+  };
 };
 
 export const addRating = async (
@@ -356,7 +371,8 @@ export const apiDeleteBanner = async (id: string): Promise<Product> => {
 
 export const getUsers = async (): Promise<User[]> => {
   const response = await api.get('/users');
-  return response.data;
+  const data = response.data?.data ?? response.data;
+  return Array.isArray(data) ? data : [];
 };
 
 export const checkOutOrder = async (order: OrderDetail): Promise<OrderDetail> => {

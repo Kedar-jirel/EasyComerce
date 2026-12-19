@@ -1,126 +1,66 @@
 'use client'
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import Link from 'next/link'
+import { useSelector } from 'react-redux'
+import { Bell } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Button } from "@/components/ui/button"
-import { Bell } from 'lucide-react'
-import Image from "next/image"
-
-interface Notification {
-  id: number
-  user: {
-    name: string
-    avatar: string
-  }
-  action: string
-  timestamp: string
-  thumbnail: string
-}
-
-const notifications: Notification[] = [
-  {
-    id: 1,
-    user: {
-      name: "John Doe",
-      avatar: "/placeholder-user.jpg"
-    },
-    action: "reacted to your post",
-    timestamp: "10 mins ago",
-    thumbnail: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot%202025-01-12%20at%2010.12.31-7rwqLWBT6ozYUR8nwujpmP6akaAb8X.png"
-  },
-  {
-    id: 2,
-    user: {
-      name: "Richard Miles",
-      avatar: "/placeholder-user.jpg"
-    },
-    action: "reacted to your post",
-    timestamp: "1 day ago",
-    thumbnail: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot%202025-01-12%20at%2010.12.31-7rwqLWBT6ozYUR8nwujpmP6akaAb8X.png"
-  },
-  {
-    id: 3,
-    user: {
-      name: "Brian Cumin",
-      avatar: "/placeholder-user.jpg"
-    },
-    action: "reacted to your post",
-    timestamp: "1 day ago",
-    thumbnail: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot%202025-01-12%20at%2010.12.31-7rwqLWBT6ozYUR8nwujpmP6akaAb8X.png"
-  },
-  {
-    id: 4,
-    user: {
-      name: "Lance Bogrol",
-      avatar: "/placeholder-user.jpg"
-    },
-    action: "reacted to your post",
-    timestamp: "1 day ago",
-    thumbnail: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot%202025-01-12%20at%2010.12.31-7rwqLWBT6ozYUR8nwujpmP6akaAb8X.png"
-  }
-]
+} from '@/components/ui/dropdown-menu'
+import { Button } from '@/components/ui/button'
+import { RootState } from '@/app/store/store'
+import { formatPrice } from '@/lib/format'
 
 export function NotificationsDropdown() {
+  const orders = useSelector((state: RootState) => state.orders.orders)
+  const recentOrders = orders.slice(0, 5)
+  const unreadCount = orders.filter(
+    (order) => String(order.status || '').toLowerCase() === 'new'
+  ).length
+
   return (
-    <div>
-       <DropdownMenu>
+    <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative w-8 h-8 rounded-full">
+        <Button variant="ghost" size="icon" aria-label="Notifications" className="relative h-9 w-9 rounded-full">
           <Bell className="h-5 w-5 text-white" />
-          <span className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">
-            4
-          </span>
+          {unreadCount > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 bg-brand-vermilion text-white rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-semibold tabular-nums">
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </span>
+          )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-200 bg-white shadow-md rounded-[6px]" align="end">
-        <div className="flex flex-col">
-          <div className="px-4 py-3 font-semibold border-b">
-            Notification
-          </div>
-          <div className="flex flex-col">
-            {notifications.map((notification) => (
-              <div
-                key={notification.id}
-                className="flex items-center gap-3 p-3 hover:bg-gray-50 cursor-pointer border-b"
+      <DropdownMenuContent className="w-80 bg-white border border-slate-200 shadow-lg rounded-xl p-0" align="end">
+        <div className="px-4 py-3 font-semibold text-sm text-brand-navy border-b border-slate-100">
+          Notifications
+        </div>
+        <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
+          {recentOrders.length === 0 ? (
+            <p className="px-4 py-6 text-center text-sm text-brand-slate">
+              You have no new notifications.
+            </p>
+          ) : (
+            recentOrders.map((order, idx) => (
+              <Link
+                key={order.id || idx}
+                href="/order-confirmation"
+                className="block px-4 py-3 hover:bg-slate-50 transition-colors"
               >
-                <Avatar className="h-10 w-10">
-                  <AvatarImage src={notification.user.avatar} />
-                  <AvatarFallback>{notification.user.name[0]}</AvatarFallback>
-                </Avatar>
-                <div className="flex-1">
-                  <p className="text-sm">
-                    <span className="font-semibold">{notification.user.name}</span>
-                    {' '}
-                    {notification.action}
-                  </p>
-                  <p className="text-xs text-gray-500">{notification.timestamp}</p>
-                </div>
-                <div className="h-12 w-12 relative rounded overflow-hidden">
-                  <Image
-                    src={notification.thumbnail}
-                    alt="Post thumbnail"
-                    layout="fill"
-                    objectFit="cover"
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-          <Button 
-            variant="ghost" 
-            className="w-full py-2 text-blue rounded-none"
-          >
-            View All
-          </Button>
+                <p className="text-sm text-brand-navy font-medium">
+                  Order #{order.id ?? idx + 1} · {String(order.status || 'New')}
+                </p>
+                <p className="text-xs text-brand-slate tabular-nums mt-0.5">
+                  {formatPrice(
+                    (order.priceDetails?.totalPrice ?? 0) +
+                      (order.priceDetails?.shippingCharge ?? 0)
+                  )}
+                </p>
+              </Link>
+            ))
+          )}
         </div>
       </DropdownMenuContent>
     </DropdownMenu>
-    </div>
- 
   )
 }
-

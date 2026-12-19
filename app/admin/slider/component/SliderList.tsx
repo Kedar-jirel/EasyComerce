@@ -71,11 +71,11 @@ export default function AdminSliderList({onEdit}:AdminSliderProps) {
     return <div>Error: {error}</div>;
   }
 
-  // Pagination Logic
+  const orderedSliders = [...banner].reverse();
   const indexOfLastProduct = currentPage * bannerPerPage;
   const indexOfFirstProduct = indexOfLastProduct - bannerPerPage;
-  const currentProducts = banner.slice(indexOfFirstProduct, indexOfLastProduct);
-  const totalPages = Math.ceil(banner.length / bannerPerPage);
+  const currentProducts = orderedSliders.slice(indexOfFirstProduct, indexOfLastProduct);
+  const totalPages = Math.max(1, Math.ceil(orderedSliders.length / bannerPerPage));
 
 
   return (
@@ -96,7 +96,7 @@ export default function AdminSliderList({onEdit}:AdminSliderProps) {
                   </tr>
                 </thead>
                 <tbody>
-                  {currentProducts.reverse().map((product) => (
+                  {currentProducts.map((product) => (
                     <tr key={product.id}>
                       <td className="border border-gray-300 px-4 py-2">
                         <img

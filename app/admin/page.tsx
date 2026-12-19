@@ -1,6 +1,8 @@
 'use client'
-import { LineChart, Users, ShoppingBag, ShoppingCart, Percent, RotateCcw } from 'lucide-react'
 
+import { useEffect, useMemo, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { LineChart, Users, ShoppingBag, ShoppingCart, Download, RefreshCw } from 'lucide-react'
 import { Line } from 'react-chartjs-2'
 import {
   Chart as ChartJS,
@@ -11,12 +13,14 @@ import {
   Title,
   Tooltip,
   Legend,
-  ArcElement,
 } from 'chart.js'
-import MetricCard from './components/MetricCard'
-import { useAuth } from '../context/AuthContext'
-import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
+import { AppDispatch, RootState } from '@/app/store/store'
+import { fetchAllOrders } from '@/app/store/orderSlice'
+import { fetchProducts } from '@/app/store/productsSlice'
+import { fetchUsers } from '@/app/store/usersSlice'
+import { formatPrice } from '@/lib/format'
+import { Button } from '@/components/ui/button'
 
 ChartJS.register(
   CategoryScale,
@@ -25,32 +29,12 @@ ChartJS.register(
   LineElement,
   Title,
   Tooltip,
-  Legend,
-  ArcElement,
+  Legend
 )
 
-const salesData = {
-  labels: ['03 Wed', '04 Thu', '05 Fri', '06 Sat', '07 Sun', '08 Mon', '09 Tue', '10 Wed', '11 Thu', '12 Fri', '13 Sat', '14 Sun', '15 Mon', '16 Tue'],
-  datasets: [
-    {
-      label: 'Earnings',
-      data: [30, 40, 45, 35, 40, 60, 55, 45, 35, 40, 35, 25, 35, 50],
-      borderColor: '#E63917',
-      backgroundColor: 'rgba(230, 57, 23, 0.1)',
-      tension: 0.4,
-    },
-    {
-      label: 'Costs',
-      data: [20, 35, 25, 45, 35, 25, 35, 20, 35, 20, 25, 20, 25, 30],
-      borderColor: '#08142C',
-      backgroundColor: 'rgba(8, 20, 44, 0.08)',
-      tension: 0.4,
-    }
-  ],
-}
-
-const options = {
+const chartOptions = {
   responsive: true,
+  maintainAspectRatio: false,
   plugins: {
     legend: {
       position: 'top' as const,
@@ -63,249 +47,316 @@ const options = {
   },
 }
 
-export default function AdminDashboard() {
-  const { user, isLoggedIn, role } = useAuth()
-  const router = useRouter()
+const getOrderTotal = (order: { priceDetails?: { totalPrice?: number; shippingCharge?: number } }) =>
+  Number(order.priceDetails?.totalPrice ?? 0) + Number(order.priceDetails?.shippingCharge ?? 0)
 
-  
-  // useEffect(() => {
-  //   if (!isLoggedIn) {
-  //     router.push('/login')
-  //   } else {
-     
-  //     if (role === 'admin') {
-  //       router.push('/admin')
-  //     } else if (role === 'user') {
-  //       router.push('/')
-  //     } else {
-  //       router.push('/not-authorized')
-  //     }
-  //   }
-  // }, [user, router])
+const toDateKey = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+    date.getDate()
+  ).padStart(2, '0')}`
+
+const csvEscape = (value: unknown) => {
+  const str = String(value ?? '')
+  return `"${str.replace(/"/g, '""')}"`
+}
+
+export default function AdminDashboard() {
+  const dispatch = useDispatch<AppDispatch>()
+  const [days, setDays] = useState<number>(14)
+
+  const { orders, status: ordersStatus, error: ordersError } = useSelector(
+    (state: RootState) => state.orders
+  )
+  const { list: products, status: productsStatus, error: productsError } = useSelector(
+    (state: RootState) => state.products
+  )
+  const { list: users, status: usersStatus, error: usersError } = useSelector(
+    (state: RootState) => state.users
+  )
+
+  const loadData = () => {
+    dispatch(fetchAllOrders('All'))
+    dispatch(fetchProducts())
+    dispatch(fetchUsers())
+  }
+
+  useEffect(() => {
+    loadData()
+  }, [dispatch])
+
+  const totalRevenue = useMemo(
+    () => orders.reduce((sum, order) => sum + getOrderTotal(order), 0),
+    [orders]
+  )
+
+  const activeOrderCount = useMemo(
+    () =>
+      orders.filter((order) => String(order.status || '').toLowerCase() !== 'canceled').length,
+    [orders]
+  )
+
+  const { labels, revenueSeries, orderCountSeries, hasDatedOrders } = useMemo(() => {
+    const today = new Date()
+    const bucketKeys: string[] = []
+    const displayLabels: string[] = []
+    const revenueMap = new Map<string, number>()
+    const countMap = new Map<string, number>()
+
+    for (let i = days - 1; i >= 0; i -= 1) {
+      const d = new Date(today)
+      d.setDate(today.getDate() - i)
+      const key = toDateKey(d)
+      bucketKeys.push(key)
+      displayLabels.push(
+        d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      )
+      revenueMap.set(key, 0)
+      countMap.set(key, 0)
+    }
+
+    let datedCount = 0
+    orders.forEach((order) => {
+      if (!order.createdAt) return
+      const parsed = new Date(order.createdAt)
+      if (Number.isNaN(parsed.getTime())) return
+      const key = toDateKey(parsed)
+      if (revenueMap.has(key)) {
+        datedCount += 1
+        revenueMap.set(key, (revenueMap.get(key) ?? 0) + getOrderTotal(order))
+        countMap.set(key, (countMap.get(key) ?? 0) + 1)
+      }
+    })
+
+    return {
+      labels: displayLabels,
+      revenueSeries: bucketKeys.map((k) => revenueMap.get(k) ?? 0),
+      orderCountSeries: bucketKeys.map((k) => countMap.get(k) ?? 0),
+      hasDatedOrders: datedCount > 0,
+    }
+  }, [orders, days])
+
+  const categoryBreakdown = useMemo(() => {
+    const counts = new Map<string, number>()
+    products.forEach((product) => {
+      const cat = product.category || 'Uncategorized'
+      counts.set(cat, (counts.get(cat) ?? 0) + 1)
+    })
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 6)
+  }, [products])
+
+  const salesData = {
+    labels,
+    datasets: [
+      {
+        label: 'Revenue (Rs.)',
+        data: revenueSeries,
+        borderColor: '#E63917',
+        backgroundColor: 'rgba(230, 57, 23, 0.1)',
+        tension: 0.35,
+      },
+      {
+        label: 'Orders',
+        data: orderCountSeries,
+        borderColor: '#08142C',
+        backgroundColor: 'rgba(8, 20, 44, 0.08)',
+        tension: 0.35,
+      },
+    ],
+  }
+
+  const handleExportCsv = () => {
+    if (orders.length === 0) {
+      toast.info('No orders available to export yet.')
+      return
+    }
+    const header = ['Date', 'Revenue (NPR)', 'Orders']
+    const rows = labels.map((label, idx) => [
+      csvEscape(label),
+      csvEscape(revenueSeries[idx].toFixed(2)),
+      csvEscape(orderCountSeries[idx]),
+    ])
+    const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n')
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `logycommerce-sales-${days}d.csv`
+    link.click()
+    URL.revokeObjectURL(url)
+    toast.success(`Exported ${days}-day sales summary.`)
+  }
+
+  const isLoading =
+    ordersStatus === 'loading' || productsStatus === 'loading' || usersStatus === 'loading'
+  const firstError = ordersError || productsError || usersError
 
   return (
-    <div className="min-h-screen bg-gray-50">
-    <div className="container mx-auto px-4 py-8">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div className="space-y-6">
+      {firstError && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-brand-crimson">
+          <span>Unable to load some live store data: {firstError}</span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={loadData}
+            className="border-red-200 text-brand-crimson hover:bg-red-100 w-fit"
+          >
+            <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
+            Retry
+          </Button>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <div className="bg-white border border-slate-200 rounded-xl p-6">
-          <div className="flex justify-between items-start">
+          <div className="flex justify-between items-start gap-3">
             <div>
-              <h3 className="text-brand-slate text-sm mb-2">Total Sales</h3>
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-brand-navy tabular-nums">Rs. 278m</span>
-                <span className="text-emerald-600 text-sm tabular-nums">+50%</span>
+              <h3 className="text-brand-slate text-sm mb-2">Total Revenue</h3>
+              <div className="text-2xl font-bold text-brand-navy tabular-nums">
+                {isLoading && orders.length === 0 ? '—' : formatPrice(totalRevenue)}
               </div>
-              <p className="text-slate-400 text-xs mt-1">Incomes</p>
+              <p className="text-slate-400 text-xs mt-1">All recorded orders</p>
             </div>
-            <div className="bg-brand-gradient p-3 rounded-lg">
+            <div className="bg-brand-gradient p-3 rounded-lg shrink-0">
               <LineChart className="h-5 w-5 text-white" />
             </div>
           </div>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-6">
-          <div className="flex justify-between items-start">
+          <div className="flex justify-between items-start gap-3">
             <div>
-              <h3 className="text-brand-slate text-sm mb-2">Daily Sales</h3>
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-brand-navy tabular-nums">Rs. 421k</span>
-                <span className="text-brand-crimson text-sm tabular-nums">-33%</span>
+              <h3 className="text-brand-slate text-sm mb-2">Active Orders</h3>
+              <div className="text-2xl font-bold text-brand-navy tabular-nums">
+                {isLoading && orders.length === 0 ? '—' : activeOrderCount.toLocaleString('en-NP')}
               </div>
-              <p className="text-slate-400 text-xs mt-1">Sales</p>
+              <p className="text-slate-400 text-xs mt-1">Excluding canceled</p>
             </div>
-            <div className="bg-brand-navy p-3 rounded-lg">
-              <Percent className="h-5 w-5 text-white" />
+            <div className="bg-brand-navy p-3 rounded-lg shrink-0">
+              <ShoppingBag className="h-5 w-5 text-white" />
             </div>
           </div>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-6">
-          <div className="flex justify-between items-start">
+          <div className="flex justify-between items-start gap-3">
             <div>
-              <h3 className="text-brand-slate text-sm mb-2">Daily Users</h3>
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-brand-navy tabular-nums">4,215</span>
-                <span className="text-emerald-600 text-sm tabular-nums">+48%</span>
+              <h3 className="text-brand-slate text-sm mb-2">Registered Users</h3>
+              <div className="text-2xl font-bold text-brand-navy tabular-nums">
+                {isLoading && users.length === 0 ? '—' : users.length.toLocaleString('en-NP')}
               </div>
-              <p className="text-slate-400 text-xs mt-1">New Users</p>
+              <p className="text-slate-400 text-xs mt-1">Accounts in backend</p>
             </div>
-            <div className="bg-brand-slate p-3 rounded-lg">
+            <div className="bg-brand-slate p-3 rounded-lg shrink-0">
               <Users className="h-5 w-5 text-white" />
             </div>
           </div>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-6">
-          <div className="flex justify-between items-start">
+          <div className="flex justify-between items-start gap-3">
             <div>
-              <h3 className="text-brand-slate text-sm mb-2">Products</h3>
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-brand-navy tabular-nums">548</span>
-                <span className="text-emerald-600 text-sm tabular-nums">+25%</span>
+              <h3 className="text-brand-slate text-sm mb-2">Catalog Products</h3>
+              <div className="text-2xl font-bold text-brand-navy tabular-nums">
+                {isLoading && products.length === 0 ? '—' : products.length.toLocaleString('en-NP')}
               </div>
-              <p className="text-slate-400 text-xs mt-1">Catalog Items</p>
+              <p className="text-slate-400 text-xs mt-1">Live inventory items</p>
             </div>
-            <div className="bg-brand-navy-light p-3 rounded-lg">
+            <div className="bg-brand-navy-light p-3 rounded-lg shrink-0">
               <ShoppingCart className="h-5 w-5 text-white" />
             </div>
           </div>
         </div>
       </div>
-  <div className="grid grid-cols-3 gap-6">
-        <div className="col-span-2 bg-white p-6 rounded-2xl">
-        <div className="flex items-center justify-between mb-6">
-             <h2 className="text-lg font-semibold">Sales Performance</h2>
-            <div className="flex gap-4">
-               <select className="px-4 py-2 border rounded-full text-sm">
-                 <option>Export data</option>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 bg-white border border-slate-200 p-6 rounded-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 className="font-display text-lg font-semibold text-brand-navy">
+                Sales Performance
+              </h2>
+              <p className="text-xs text-brand-slate mt-0.5">
+                Computed live from backend orders
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Chart timeframe"
+                value={days}
+                onChange={(e) => setDays(Number(e.target.value))}
+                className="px-3 py-2 border border-slate-200 rounded-lg text-sm text-brand-navy bg-white"
+              >
+                <option value={7}>Last 7 Days</option>
+                <option value={14}>Last 14 Days</option>
+                <option value={30}>Last 30 Days</option>
               </select>
-               <select className="px-4 py-2 border rounded-full text-sm">
-                 <option>Last 14 Days</option>
-               </select>
-             </div>
-           </div>
-           <Line options={options} data={salesData} />
-         </div> 
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleExportCsv}
+                className="rounded-lg border-slate-200 text-brand-navy"
+              >
+                <Download className="h-4 w-4 mr-1.5" />
+                Export CSV
+              </Button>
+            </div>
+          </div>
+
+          <div className="h-72 relative">
+            <Line options={chartOptions} data={salesData} />
+          </div>
+
+          {!isLoading && !hasDatedOrders && (
+            <p className="mt-4 text-xs text-brand-slate">
+              {orders.length === 0
+                ? 'No orders recorded yet. Once orders arrive from your backend, revenue and order trends appear here.'
+                : 'Orders are loaded, but no createdAt timestamps matched this timeframe.'}
+            </p>
+          )}
+        </div>
+
+        <div className="bg-white border border-slate-200 p-6 rounded-xl">
+          <h2 className="font-display text-lg font-semibold text-brand-navy mb-1">
+            Catalog Breakdown
+          </h2>
+          <p className="text-xs text-brand-slate mb-5">Products per category</p>
+
+          {categoryBreakdown.length === 0 ? (
+            <p className="text-sm text-brand-slate py-8 text-center">
+              {isLoading ? 'Loading categories...' : 'No products found in the backend catalog.'}
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {categoryBreakdown.map((item) => {
+                const percent =
+                  products.length > 0 ? Math.round((item.count / products.length) * 100) : 0
+                return (
+                  <div key={item.name} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="font-medium text-brand-navy truncate pr-2">{item.name}</span>
+                      <span className="text-brand-slate tabular-nums shrink-0">
+                        {item.count} · {percent}%
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-brand-navy"
+                        style={{ width: `${Math.max(4, percent)}%` }}
+                      />
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
-  </div>
-  </div>
-    // isLoggedIn?<div className="space-y-6">
-    //   <div className="grid grid-cols-4 gap-6">
-    //   <div className="container mx-auto px-4 py-8">
-    //     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-    //       <div className="bg-white rounded-xl p-6 shadow-sm">
-    //         <div className="flex justify-between items-start">
-    //           <div>
-    //             <h3 className="text-gray-500 text-sm mb-2">Total Sales</h3>
-    //             <div className="flex items-baseline gap-2">
-    //               <span className="text-2xl font-bold text-[#FF7F6A]">$278m</span>
-    //               <span className="text-green-500 text-sm">+50%</span>
-    //             </div>
-    //             <p className="text-gray-400 text-sm mt-1">Incomes</p>
-    //           </div>
-    //           <div className="bg-[#FF7F6A] p-3 rounded-full">
-    //             <LineChart className="h-6 w-6 text-white" />
-    //           </div>
-    //         </div>
-    //       </div>
-
-    //       <div className="bg-white rounded-xl p-6 shadow-sm">
-    //         <div className="flex justify-between items-start">
-    //           <div>
-    //             <h3 className="text-gray-500 text-sm mb-2">Daily Sales</h3>
-    //             <div className="flex items-baseline gap-2">
-    //               <span className="text-2xl font-bold text-[#4A89DC]">$421k</span>
-    //               <span className="text-red-500 text-sm">-33%</span>
-    //             </div>
-    //             <p className="text-gray-400 text-sm mt-1">Sales</p>
-    //           </div>
-    //           <div className="bg-[#4A89DC] p-3 rounded-full">
-    //             <Percent className="h-6 w-6 text-white" />
-    //           </div>
-    //         </div>
-    //       </div>
-
-    //       <div className="bg-white rounded-xl p-6 shadow-sm">
-    //         <div className="flex justify-between items-start">
-    //           <div>
-    //             <h3 className="text-gray-500 text-sm mb-2">Daily User</h3>
-    //             <div className="flex items-baseline gap-2">
-    //               <span className="text-2xl font-bold text-[#37BC9B]">4,215</span>
-    //               <span className="text-green-500 text-sm">+48%</span>
-    //             </div>
-    //             <p className="text-gray-400 text-sm mt-1">New Users</p>
-    //           </div>
-    //           <div className="bg-[#37BC9B] p-3 rounded-full">
-    //             <Users className="h-6 w-6 text-white" />
-    //           </div>
-    //         </div>
-    //       </div>
-
-    //       <div className="bg-white rounded-xl p-6 shadow-sm">
-    //         <div className="flex justify-between items-start">
-    //           <div>
-    //             <h3 className="text-gray-500 text-sm mb-2">Products</h3>
-    //             <div className="flex items-baseline gap-2">
-    //               <span className="text-2xl font-bold text-[#4B89DC]">548</span>
-    //               <span className="text-green-500 text-sm">+25%</span>
-    //             </div>
-    //             <p className="text-gray-400 text-sm mt-1">New Products</p>
-    //           </div>
-    //           <div className="bg-[#4B89DC] p-3 rounded-full">
-    //             <ShoppingCart className="h-6 w-6 text-white" />
-    //           </div>
-    //         </div>
-    //       </div>
-    //     </div>
-    //     </div>
-    //   </div>
-    //   <div className="grid grid-cols-3 gap-6">
-    //     <div className="col-span-2 bg-white p-6 rounded-2xl">
-    //       <div className="flex items-center justify-between mb-6">
-    //         <h2 className="text-lg font-semibold">Sales Performance</h2>
-    //         <div className="flex gap-4">
-    //           <select className="px-4 py-2 border rounded-full text-sm">
-    //             <option>Export data</option>
-    //           </select>
-    //           <select className="px-4 py-2 border rounded-full text-sm">
-    //             <option>Last 14 Days</option>
-    //           </select>
-    //         </div>
-    //       </div>
-    //       <Line options={options} data={salesData} />
-    //     </div>
-
-    //     <div className="bg-white p-6 rounded-2xl">
-    //       <h2 className="text-lg font-semibold mb-6">Top Categories</h2>
-    //       <div className="relative pt-2">
-    //         <div className="flex justify-center items-center aspect-square">
-    //           <div className="absolute inset-0 flex items-center justify-center">
-    //             <div className="text-center">
-    //               <div className="text-2xl font-bold">$6.2k</div>
-    //             </div>
-    //           </div>
-    //           <svg className="transform -rotate-90 w-full h-full">
-    //             <circle
-    //               className="text-gray-200"
-    //               strokeWidth="10"
-    //               stroke="currentColor"
-    //               fill="transparent"
-    //               r="80"
-    //               cx="100"
-    //               cy="100"
-    //             />
-    //             <circle
-    //               className="text-blue-500"
-    //               strokeWidth="10"
-    //               strokeDasharray={472}
-    //               strokeDashoffset={472 * 0.4}
-    //               strokeLinecap="round"
-    //               stroke="currentColor"
-    //               fill="transparent"
-    //               r="80"
-    //               cx="100"
-    //               cy="100"
-    //             />
-    //           </svg>
-    //         </div>
-    //         <div className="mt-4 space-y-2">
-    //           <div className="flex items-center">
-    //             <div className="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
-    //             <span className="text-sm">Electronics</span>
-    //           </div>
-    //           <div className="flex items-center">
-    //             <div className="w-3 h-3 bg-gray-300 rounded-full mr-2"></div>
-    //             <span className="text-sm">Laptops</span>
-    //           </div>
-    //           <div className="flex items-center">
-    //             <div className="w-3 h-3 bg-gray-200 rounded-full mr-2"></div>
-    //             <span className="text-sm">Phones</span>
-    //           </div>
-    //         </div>
-    //       </div>
-    //     </div>
-    //   </div>
-    // </div>:<div>Loading</div>
   )
 }
-

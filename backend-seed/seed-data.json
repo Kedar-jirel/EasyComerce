@@ -1,0 +1,308 @@
+{
+  "currency": "NPR",
+  "symbol": "Rs.",
+  "users": [
+    {
+      "username": "Store Admin",
+      "email": "admin@logycommerce.local",
+      "password": "CHANGE_ME_ADMIN_PASSWORD",
+      "role": "admin"
+    },
+    {
+      "username": "Aarav Shrestha",
+      "email": "aarav.shrestha@example.com",
+      "password": "CHANGE_ME_USER_PASSWORD",
+      "role": "user"
+    },
+    {
+      "username": "Sita Gurung",
+      "email": "sita.gurung@example.com",
+      "password": "CHANGE_ME_USER_PASSWORD",
+      "role": "user"
+    },
+    {
+      "username": "Bikash Tamang",
+      "email": "bikash.tamang@example.com",
+      "password": "CHANGE_ME_USER_PASSWORD",
+      "role": "user"
+    }
+  ],
+  "products": [
+    {
+      "name": "Wireless Noise-Cancelling Headphones",
+      "price": 12500,
+      "category": "Electronics",
+      "description": "Over-ear Bluetooth 5.3 headphones with active noise cancellation and 35-hour battery life.",
+      "image": "/background.png",
+      "videoId": "",
+      "stock": 24,
+      "rating": 4.8,
+      "trending": true,
+      "foryou": true
+    },
+    {
+      "name": "Portable SSD 1TB USB-C",
+      "price": 14800,
+      "category": "Electronics",
+      "description": "Compact aluminum solid-state drive delivering up to 1050MB/s read and write speeds.",
+      "image": "/background.png",
+      "videoId": "",
+      "stock": 18,
+      "rating": 4.7,
+      "trending": true,
+      "foryou": false
+    },
+    {
+      "name": "Heavyweight Cotton Hoodie",
+      "price": 3450,
+      "category": "Fashion",
+      "description": "420gsm brushed cotton pullover hoodie with reinforced seams and relaxed everyday fit.",
+      "image": "/background.png",
+      "videoId": "",
+      "stock": 40,
+      "rating": 4.6,
+      "trending": true,
+      "foryou": true
+    },
+    {
+      "name": "Everyday Canvas Tote Bag",
+      "price": 1650,
+      "category": "Fashion",
+      "description": "Durable waxed canvas tote with padded laptop sleeve and zippered inner pocket.",
+      "image": "/background.png",
+      "videoId": "",
+      "stock": 35,
+      "rating": 4.5,
+      "trending": false,
+      "foryou": true
+    },
+    {
+      "name": "Ceramic Pour-Over Coffee Set",
+      "price": 2950,
+      "category": "Home & Garden",
+      "description": "Hand-glazed ceramic dripper paired with a 600ml heat-resistant glass server.",
+      "image": "/background.png",
+      "videoId": "",
+      "stock": 20,
+      "rating": 4.9,
+      "trending": false,
+      "foryou": true
+    },
+    {
+      "name": "Minimalist Desk Lamp",
+      "price": 4200,
+      "category": "Home & Garden",
+      "description": "Dimmable matte-navy LED task lamp with adjustable arm and warm-to-neutral color temperature.",
+      "image": "/background.png",
+      "videoId": "",
+      "stock": 15,
+      "rating": 4.7,
+      "trending": true,
+      "foryou": false
+    },
+    {
+      "name": "Insulated Steel Water Bottle 1L",
+      "price": 1850,
+      "category": "Sports",
+      "description": "Double-wall vacuum insulated stainless bottle keeping drinks cold for 24 hours.",
+      "image": "/background.png",
+      "videoId": "",
+      "stock": 60,
+      "rating": 4.8,
+      "trending": false,
+      "foryou": true
+    },
+    {
+      "name": "Cork Non-Slip Yoga Mat",
+      "price": 3800,
+      "category": "Sports",
+      "description": "Natural cork surface with high-density TPE base for balanced studio and home practice.",
+      "image": "/background.png",
+      "videoId": "",
+      "stock": 19,
+      "rating": 4.6,
+      "trending": false,
+      "foryou": false
+    },
+    {
+      "name": "Wooden Architecture Block Set",
+      "price": 2750,
+      "category": "Toys & Hobbies",
+      "description": "64-piece natural beechwood building set designed for creative play and display.",
+      "image": "/background.png",
+      "videoId": "",
+      "stock": 28,
+      "rating": 4.7,
+      "trending": false,
+      "foryou": true
+    },
+    {
+      "name": "Botanical Hydrating Serum 30ml",
+      "price": 2250,
+      "category": "Health & Beauty",
+      "description": "Lightweight daily hyaluronic and niacinamide serum formulated for all skin types.",
+      "image": "/background.png",
+      "videoId": "",
+      "stock": 45,
+      "rating": 4.8,
+      "trending": true,
+      "foryou": true
+    },
+    {
+      "name": "Compact Digital Tire Inflator",
+      "price": 5400,
+      "category": "Automotive",
+      "description": "Rechargeable 12V air compressor with auto shut-off and accurate PSI readout.",
+      "image": "/background.png",
+      "videoId": "",
+      "stock": 14,
+      "rating": 4.5,
+      "trending": false,
+      "foryou": false
+    },
+    {
+      "name": "Precision Driver Bit Kit (48-Piece)",
+      "price": 3100,
+      "category": "Industrial",
+      "description": "Magnetic anodized aluminum driver with hardened steel bits for electronics and hardware repair.",
+      "image": "/background.png",
+      "videoId": "",
+      "stock": 30,
+      "rating": 4.9,
+      "trending": true,
+      "foryou": false
+    }
+  ],
+  "banners": [
+    {
+      "title": "Audio & Everyday Tech",
+      "description": "Curated electronics priced transparently in Nepalese Rupees.",
+      "category": "Electronics",
+      "image": "/background.png"
+    },
+    {
+      "title": "Essential Apparel",
+      "description": "Heavyweight staples built for comfort across every season.",
+      "category": "Fashion",
+      "image": "/background.png"
+    },
+    {
+      "title": "Modern Workspace & Home",
+      "description": "Functional lighting, desk gear, and ceramic kitchen essentials.",
+      "category": "Home & Garden",
+      "image": "/background.png"
+    },
+    {
+      "title": "Daily Wellness Picks",
+      "description": "Simple, effective skincare and hydration tools.",
+      "category": "Health & Beauty",
+      "image": "/background.png"
+    }
+  ],
+  "sliders": [
+    {
+      "category": "All",
+      "imageUrl": "/background.png"
+    },
+    {
+      "category": "Electronics",
+      "imageUrl": "/background.png"
+    },
+    {
+      "category": "Fashion",
+      "imageUrl": "/background.png"
+    },
+    {
+      "category": "Home & Garden",
+      "imageUrl": "/background.png"
+    }
+  ],
+  "sampleOrders": [
+    {
+      "status": "Completed",
+      "daysAgo": 10,
+      "shippingDetails": {
+        "fullName": "Aarav Shrestha",
+        "address": "Lazimpat Ward 2",
+        "city": "Kathmandu",
+        "country": "Nepal",
+        "postalCode": 44600,
+        "contactNumber": 9800000001
+      },
+      "priceDetails": {
+        "totalPrice": 12500,
+        "shippingCharge": 150,
+        "paymentMethod": "Card"
+      },
+      "customerEmail": "aarav.shrestha@example.com"
+    },
+    {
+      "status": "On delivery",
+      "daysAgo": 4,
+      "shippingDetails": {
+        "fullName": "Sita Gurung",
+        "address": "Lakeside Road",
+        "city": "Pokhara",
+        "country": "Nepal",
+        "postalCode": 33700,
+        "contactNumber": 9800000002
+      },
+      "priceDetails": {
+        "totalPrice": 6400,
+        "shippingCharge": 200,
+        "paymentMethod": "COD"
+      },
+      "customerEmail": "sita.gurung@example.com"
+    },
+    {
+      "status": "New",
+      "daysAgo": 1,
+      "shippingDetails": {
+        "fullName": "Bikash Tamang",
+        "address": "Jhamsikhel",
+        "city": "Lalitpur",
+        "country": "Nepal",
+        "postalCode": 44700,
+        "contactNumber": 9800000003
+      },
+      "priceDetails": {
+        "totalPrice": 14800,
+        "shippingCharge": 150,
+        "paymentMethod": "Card"
+      },
+      "customerEmail": "bikash.tamang@example.com"
+    },
+    {
+      "status": "Canceled",
+      "daysAgo": 6,
+      "shippingDetails": {
+        "fullName": "Aarav Shrestha",
+        "address": "Lazimpat Ward 2",
+        "city": "Kathmandu",
+        "country": "Nepal",
+        "postalCode": 44600,
+        "contactNumber": 9800000001
+      },
+      "priceDetails": {
+        "totalPrice": 1850,
+        "shippingCharge": 150,
+        "paymentMethod": "COD"
+      },
+      "customerEmail": "aarav.shrestha@example.com"
+    }
+  ],
+  "sampleRatings": [
+    {
+      "rating": 5,
+      "comment": "Crisp sound quality and comfortable fit for long work sessions."
+    },
+    {
+      "rating": 4,
+      "comment": "Fast delivery in Kathmandu and solid build quality."
+    },
+    {
+      "rating": 5,
+      "comment": "Worth the price in Rs. — packaging arrived intact."
+    }
+  ]
+}
