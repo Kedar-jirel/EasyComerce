@@ -7,7 +7,6 @@ import ImageSlider from './components/ImageSlider'
 import TrendingProducts from './components/TrendingProducts'
 import ForYouProducts from './components/ForYouProducts'
 import ProductGrid from './components/ProductGrid'
-import Header from './components/Header'; // Import the Header component
 
 export default function Home() {
   const [category, setCategory] = useState('All')

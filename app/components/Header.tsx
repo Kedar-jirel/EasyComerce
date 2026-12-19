@@ -28,9 +28,10 @@ export default function Header() {
   const cart = useSelector((state: RootState) => state.cart)
   const searchQuery = useSelector((state: RootState) => state.search.query)
   const { user, logout, isLoggedIn } = useAuth()
-  const [showSearch, setShowSearch] = useState(true)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const pathname = usePathname()
+  const showSearch = pathname === '/'
+  const isAdmin = String(user?.role || '').toLowerCase() === 'admin'
 
   let cartItemCount = 0
   if (Array.isArray(cart.cart?.items) && cart.cart?.items.length > 0) {
@@ -43,12 +44,10 @@ export default function Header() {
   }
 
   useEffect(() => {
-    const isHome = pathname === '/'
-    setShowSearch(isHome)
-    if (!isHome) {
+    if (!showSearch) {
       setMobileSearchOpen(false)
     }
-  }, [pathname])
+  }, [showSearch])
 
   useEffect(() => {
     if (isLoggedIn) {
@@ -57,7 +56,6 @@ export default function Header() {
   }, [isLoggedIn, dispatch])
 
   const handleIconClick = () => {
-    setShowSearch(false)
     setMobileSearchOpen(false)
   }
 
@@ -153,7 +151,7 @@ export default function Header() {
                 <DropdownMenuItem asChild>
                   <Link href="/cart" className="cursor-pointer">My Cart</Link>
                 </DropdownMenuItem>
-                {user?.role === 'admin' && (
+                {isAdmin && (
                   <DropdownMenuItem asChild>
                     <Link href="/admin" className="cursor-pointer">Admin Dashboard</Link>
                   </DropdownMenuItem>

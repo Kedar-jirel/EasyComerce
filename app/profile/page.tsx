@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { User, Mail, Shield, ShoppingCart, Package, LogOut, ArrowLeft } from 'lucide-react'
+import { User, Mail, Shield, ShoppingCart, Package, LogOut, ArrowLeft, LayoutDashboard } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { Button } from '@/components/ui/button'
 import Footer from '../components/Footer'
@@ -40,10 +40,18 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <main className="flex-grow container mx-auto px-4 sm:px-6 py-10 max-w-3xl">
-        <Link href="/" className="inline-flex items-center text-sm font-medium text-brand-slate hover:text-brand-navy mb-6">
-          <ArrowLeft size={18} className="mr-2" />
-          Back to store
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <Link href="/" className="inline-flex items-center text-sm font-medium text-brand-slate hover:text-brand-navy">
+            <ArrowLeft size={18} className="mr-2" />
+            Back to store
+          </Link>
+          {isLoggedIn && String(user?.role || '').toLowerCase() === 'admin' && (
+            <Link href="/admin" className="inline-flex items-center text-sm font-medium text-brand-vermilion hover:text-brand-vermilion-dark">
+              <LayoutDashboard size={16} className="mr-1.5" />
+              Back to Admin
+            </Link>
+          )}
+        </div>
 
         {!isLoggedIn ? (
           <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-4">

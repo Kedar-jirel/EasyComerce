@@ -1,47 +1,20 @@
 'use client'
 
-import { usePathname, useRouter } from 'next/navigation'
-import { useAuth } from '../context/AuthContext'
-import { useEffect } from 'react'
+import { usePathname } from 'next/navigation'
 import Header from './Header'
-import { login } from '../services/api'
+
+const AUTH_ROUTES = new Set(['/login', '/signup', '/forgot-password'])
 
 export default function RootLayoutContent({ children }: { children: React.ReactNode }) {
-
-  const pathname = usePathname()
-  const { user, isLoggedIn } = useAuth()
-  const router = useRouter()
-
-  useEffect(() => {
-    const handleRouting = () => {
-      const isAuthPage = pathname === '/login' || pathname === '/signup'
-
-      if (!isLoggedIn) {
-        if (!isAuthPage) {
-          const path = pathname.startsWith('/admin');
-          if(path){
-            router.push('/login')
-          }
-        }
-      } else {
-        if (user?.role === 'admin') {
-          const isAdminPage = pathname === '/admin';
-          if(isAdminPage){
-            router.push('/admin')
-          }
-        } 
-      }
-    }
-
-    handleRouting()
-  }, [isLoggedIn, user, pathname, router])
-
+  const pathname = usePathname() || ''
+  const isAuthRoute = AUTH_ROUTES.has(pathname)
+  const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/')
+  const showStoreHeader = !isAuthRoute && !isAdminRoute
 
   return (
     <>
-      {user?.role !== 'admin' && pathname !== '/login' && pathname !== '/signup' && <Header />}
+      {showStoreHeader && <Header />}
       {children}
     </>
   )
 }
-
