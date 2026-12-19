@@ -20,7 +20,7 @@ export class ApiResponse<T> {
 }
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'https://a22d-27-34-64-45.ngrok-free.app/api';
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 
 const api = axios.create({
   baseURL: API_URL,
