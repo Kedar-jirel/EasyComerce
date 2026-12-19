@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '../store/store'
 import { fetchTrendingProducts } from '../store/trendingProductsSlice'
 import Shimmer from './Shimmer';
+import { formatPrice } from '@/lib/format';
 
 interface TrendingProductsProps {
   category: string;
@@ -106,9 +107,9 @@ export default function TrendingProducts({ category }: TrendingProductsProps) {
                 </div>
                 <div className="p-3.5">
                   <h3 className="font-display text-sm font-semibold text-brand-navy mb-1 truncate">{product.name}</h3>
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm font-bold text-brand-navy tabular-nums">${product.price.toFixed(2)}</p>
-                    <div className="flex items-center gap-1 text-xs text-brand-slate tabular-nums">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-bold text-brand-navy tabular-nums truncate">{formatPrice(product.price)}</p>
+                    <div className="flex items-center gap-1 text-xs text-brand-slate tabular-nums shrink-0">
                       <Star className="text-brand-amber fill-brand-amber" size={12} />
                       <span>{(product.rating ?? 0).toFixed(1)}</span>
                     </div>

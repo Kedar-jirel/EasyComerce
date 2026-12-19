@@ -2,6 +2,7 @@ import { CartItemType } from '@/app/store/cartSlice';
 import React, { useEffect, useState } from 'react';
 import {Trash2 } from 'lucide-react'
 import { useSelector } from 'react-redux';
+import { formatPrice } from '@/lib/format';
 
 const CartItem = ({ 
   item, 
@@ -42,7 +43,7 @@ const CartItem = ({
           </img>
         <div>
           <h2 className="text-lg font-semibold">{item.product?.name??""}</h2>
-          <p className="text-gray-600">${item.product?.price??""}</p>
+          <p className="text-brand-slate text-sm tabular-nums">{formatPrice(item.product?.price)}</p>
         </div>
       </div>
       <div className="flex items-center space-x-4">
@@ -60,7 +61,8 @@ const CartItem = ({
                         console.log(item.product);
                         handleRemoveFromCart(item.product.id!);
                       }}
-                      className="text-red-500 hover:text-red-700">
+                      aria-label={`Remove ${item.product?.name ?? 'item'} from cart`}
+                      className="text-brand-crimson hover:opacity-80">
                       <Trash2 size={20} />
                     </button>
      </div>

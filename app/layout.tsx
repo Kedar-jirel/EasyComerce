@@ -2,6 +2,7 @@ import './globals.css'
 import { Plus_Jakarta_Sans, DM_Sans } from 'next/font/google'
 import { AuthProvider } from './context/AuthContext'
 import ReduxProvider from './provider/ReduxProvider'
+import { Toaster } from 'sonner'
 import RootLayoutContent from './components/RootLayoutContent'
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -33,6 +34,7 @@ export default function RootLayout({
         <ReduxProvider>
           <AuthProvider>
             <RootLayoutContent>{children}</RootLayoutContent>
+            <Toaster richColors position="top-right" />
           </AuthProvider>
         </ReduxProvider>
       </body>

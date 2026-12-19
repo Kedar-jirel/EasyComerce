@@ -17,6 +17,8 @@ import { Button } from "@/components/ui/button"
 import { useAuth } from '../../context/AuthContext'
 import { addItemToCart } from '@/app/store/cartSlice'
 import ProductDetailsShimmer from '@/app/components/ProductDetailsShimmer'
+import { formatPrice } from '@/lib/format'
+import { toast } from 'sonner'
 
 export default function ProductDetails() {
   const params = useParams()
@@ -50,9 +52,14 @@ export default function ProductDetails() {
     return <div>Product not found</div>
   }
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (isLoggedIn) {
-      dispatch(addItemToCart({ productId: product.id!, quantity }))
+      try {
+        await dispatch(addItemToCart({ productId: product.id!, quantity })).unwrap()
+        toast.success(`Added ${quantity} × ${product.name} to your cart`)
+      } catch {
+        toast.error('Could not add item to cart. Please try again.')
+      }
     } else {
       router.push(`/login?redirect=/product/${productId}&action=addToCart`)
     }
@@ -99,7 +106,7 @@ export default function ProductDetails() {
               <Star className="text-yellow-400 fill-current" size={20} />
               <span className="ml-1 text-lg">{averageRating.toFixed(1)}</span>
             </div>
-            <p className="text-xl font-semibold mb-4">${product.price.toFixed(2)}</p>
+            <p className="text-2xl font-bold text-brand-navy tabular-nums mb-4">{formatPrice(product.price)}</p>
             {getStockStatus()}
             <p className="text-gray-600 mb-4">{product.description}</p>
             <p className="text-gray-600 mb-6">Category: {product.category}</p>

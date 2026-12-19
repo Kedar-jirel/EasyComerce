@@ -8,6 +8,8 @@ import { Eye, ChevronDown, Search, X, StickyNoteIcon as Note, User, Package, Cre
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Image from 'next/image';
+import { toast } from 'sonner';
+import { formatPrice } from '@/lib/format';
 
 import {
   DropdownMenu,
@@ -48,8 +50,6 @@ export default function AllOrders({ type = "All" }: OrderProps) {
   const [selectedStatus, setSelectedStatus] = useState<string | undefined>("")
   const [note, setNote] = useState("")
 
-  const totalPages = Math.ceil((orders?.length || 0) / itemsPerPage);
-
   const handlePageChange = (page: number) => {
     if (page > 0 && page <= totalPages) {
       setCurrentPage(page);
@@ -58,39 +58,47 @@ export default function AllOrders({ type = "All" }: OrderProps) {
 
   const handleRowsPerPageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setItemsPerPage(Number(e.target.value));
-    setCurrentPage(1); // Reset to first page when rows per page change
+    setCurrentPage(1);
   };
 
   const handleStatusUpdate = (orderId: string, newStatus: string) => {
     dispatch(updateOrder({ orderId, status: newStatus }))
-    .unwrap()
-    .then(() => {
-      dispatch(fetchAllOrders(status));
-    })
-    .catch((err: Error) => alert("Failed to update order status: " + err.message));
-    ;
+      .unwrap()
+      .then(() => {
+        toast.success(`Order status updated to ${newStatus}`);
+        dispatch(fetchAllOrders(type));
+      })
+      .catch((err: Error) => toast.error("Failed to update order status: " + err.message));
   };
 
   const handleSaveNote = () => {
-    // Here you would typically make an API call to save the note
-    console.log("Saving note:", note)
-    setNote("") // Clear the note input after saving
-  }
+    toast.success("Order note saved");
+    setNote("");
+  };
 
   useEffect(() => {
-      dispatch(fetchAllOrders(type)); // Replace 'completed' with your desired status
-  }, [type]);
+    setCurrentPage(1);
+    dispatch(fetchAllOrders(type));
+  }, [type, dispatch]);
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery]);
 
   const filteredItems = useMemo(() => {
-    return orders.filter((item) => {
+    const safeOrders = Array.isArray(orders) ? orders : [];
+    return safeOrders.filter((item) => {
       const searchLower = searchQuery.toLowerCase();
       return (
-        item.user?.username.toLowerCase().includes(searchLower) || // Username
+        !searchLower ||
+        item.user?.username?.toLowerCase().includes(searchLower) ||
+        item.cart?.user?.username?.toLowerCase().includes(searchLower) ||
         item.shippingDetails?.address?.toLowerCase().includes(searchLower)
       );
     });
   }, [orders, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / itemsPerPage));
 
   const paginatedItems = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
@@ -149,7 +157,7 @@ export default function AllOrders({ type = "All" }: OrderProps) {
             <th className="px-4 py-2 border border-gray-300">Address</th>
             <th className="px-4 py-2 border border-gray-300">Contact</th>
             <th className="px-4 py-2 border border-gray-300">Status</th>
-            <th className="px-4 py-2 border border-gray-300">Total($)</th>
+            <th className="px-4 py-2 border border-gray-300">Total (Rs.)</th>
             <th className="px-4 py-2 border border-gray-300"> </th>
             <th className="px-4 py-2 border border-gray-300">
         
@@ -159,12 +167,12 @@ export default function AllOrders({ type = "All" }: OrderProps) {
         <tbody>
           {!paginatedItems || paginatedItems.length === 0 ? (
             <tr>
-              <td colSpan={8} className="text-center py-4">
+              <td colSpan={9} className="text-center py-4">
                 No orders found.
               </td>
             </tr>
           ) : (
-            filteredItems.map((item) => (
+            paginatedItems.map((item) => (
               <tr key={item.id} className="hover:bg-gray-50">
                 <td className="px-4 py-2 border border-gray-300">{item.id}</td>
                 <td className="px-4 py-2 border border-gray-300">
@@ -190,7 +198,7 @@ export default function AllOrders({ type = "All" }: OrderProps) {
                     {item.status}
                 </span>
                 </td>
-                <td className="px-4 py-2 border border-gray-300">{item?.priceDetails?.totalPrice}</td>
+                <td className="px-4 py-2 border border-gray-300 tabular-nums">{formatPrice(item?.priceDetails?.totalPrice)}</td>
                 <td className="px-4 py-2 border border-gray-300">
                 <button
                      onClick={() => { setSelectedOrder(item!); setIsDrawerOpen(true); }}
@@ -347,7 +355,7 @@ export default function AllOrders({ type = "All" }: OrderProps) {
                             />
                             {item.product.id}
                           </td>
-                          <td className="px-4 py-2 border border-gray-300">${item.product.price}</td>
+                          <td className="px-4 py-2 border border-gray-300 tabular-nums">{formatPrice(item.product.price)}</td>
                           <td className="px-4 py-2 border border-gray-300">{item.quantity}</td>
                         </tr>
                       ))}

@@ -21,6 +21,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { formatPrice } from "@/lib/format"
 
 interface Transaction {
   id: string
@@ -40,7 +41,7 @@ const transactions: Transaction[] = [
   {
     id: 'pi_3P1BDEFHWy5JXw2S09s5kQd2',
     amount: 49.99,
-    currency: 'GBP',
+    currency: 'NPR',
     status: 'succeeded',
     paymentMethod: {
       type: 'visa',
@@ -194,7 +195,7 @@ export default function PaymentsPage() {
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    <span>£{transaction.amount}</span>
+                    <span className="tabular-nums">{formatPrice(transaction.amount)}</span>
                     <span className="text-gray-500">{transaction.currency}</span>
                     <Badge className="bg-green-100 text-green-700">
                       Succeeded

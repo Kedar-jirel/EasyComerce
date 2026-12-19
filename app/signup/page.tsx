@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Mail, Lock, User, Facebook, Linkedin } from 'lucide-react'
+import { toast } from 'sonner'
 
 
 export default function Signup() {
@@ -218,7 +219,7 @@ export default function Signup() {
                 type="button"
                 variant="outline"
                 className="w-full rounded-lg border-slate-200"
-                onClick={() => alert('Facebook signup not implemented')}
+                onClick={() => toast.info('Facebook signup is not enabled yet.')}
               >
                 <Facebook className="h-5 w-5 text-brand-navy" />
               </Button>
@@ -226,7 +227,7 @@ export default function Signup() {
                 type="button"
                 variant="outline"
                 className="w-full rounded-lg border-slate-200"
-                onClick={() => alert('LinkedIn signup not implemented')}
+                onClick={() => toast.info('LinkedIn signup is not enabled yet.')}
               >
                 <Linkedin className="h-5 w-5 text-brand-navy" />
               </Button>
@@ -234,7 +235,7 @@ export default function Signup() {
                 type="button"
                 variant="outline"
                 className="w-full rounded-[6px]"
-                onClick={() => alert('Google signup not implemented')}
+                onClick={() => toast.info('Google signup is not enabled yet.')}
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24">
                   <path

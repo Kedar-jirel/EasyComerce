@@ -9,6 +9,7 @@ import { AppDispatch, RootState } from '../store/store'
 import { fetchProducts } from '../store/productsSlice'
 import Shimmer from './Shimmer'
 import { fetchBannersByCategory } from '../../app/store/bannerSlice'
+import { formatPrice } from '@/lib/format'
 
 interface ProductGridProps {
   category: string;
@@ -173,7 +174,7 @@ export default function ProductGrid({ category }: ProductGridProps) {
                   </h3>
                   <div className="mt-auto flex items-center justify-between pt-2 border-t border-slate-100">
                     <span className="text-base font-bold text-brand-navy tabular-nums">
-                      ${product.price.toFixed(2)}
+                      {formatPrice(product.price)}
                     </span>
                     <div className="flex items-center gap-1 text-xs text-brand-slate tabular-nums">
                       <Star className="text-brand-amber fill-brand-amber" size={14} />

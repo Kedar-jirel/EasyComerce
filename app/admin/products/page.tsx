@@ -8,6 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Trash2, PencilIcon } from "lucide-react";
+import { toast } from "sonner";
+import ConfirmDialog from "@/app/components/ConfirmDialog";
+import { formatPrice } from "@/lib/format";
 
 export default function AdminProducts() {
   const dispatch = useDispatch<AppDispatch>();
@@ -33,6 +36,7 @@ export default function AdminProducts() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [productsPerPage] = useState(5);  // You can change this number
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
 
 
@@ -76,17 +80,21 @@ export default function AdminProducts() {
 
 
   const handleDelete = (productId: string) => {
-    if (window.confirm("Are you sure you want to delete this product?")) {
-      dispatch(deleteProduct(productId))
-        .unwrap()
-        .then(() => {
-          dispatch(fetchProducts());
-        })
-        .catch((err: Error) => alert("Failed to delete product: " + err.message));
-    }
+    setDeleteTargetId(productId);
   };
 
-
+  const confirmDelete = () => {
+    if (!deleteTargetId) return;
+    const id = deleteTargetId;
+    setDeleteTargetId(null);
+    dispatch(deleteProduct(id))
+      .unwrap()
+      .then(() => {
+        toast.success("Product deleted successfully");
+        dispatch(fetchProducts());
+      })
+      .catch((err: Error) => toast.error("Failed to delete product: " + err.message));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,7 +105,7 @@ export default function AdminProducts() {
       !product.category ||
       !product.image
     ) {
-      alert("Please fill out all required fields.");
+      toast.error("Please fill out all required fields.");
       return;
     }
     
@@ -105,6 +113,7 @@ export default function AdminProducts() {
     try {
       // Dispatch the action to add the product to the Redux store
       await dispatch(createProduct(product)).unwrap(); // Assuming createProduct is async
+      toast.success(title === "Update Product" ? "Product updated successfully" : "Product added successfully");
       // Reset the form after successful submission
       setProduct({
         name: "",
@@ -116,9 +125,10 @@ export default function AdminProducts() {
         trending:false,
         foryou: false
       });
+      setButtonTitle("Add New Product");
       dispatch(fetchProducts());
     } catch (error) {
-      alert("Failed to add product: ");
+      toast.error("Failed to save product.");
     } finally {
       setIsSubmitting(false);
     }
@@ -352,7 +362,7 @@ export default function AdminProducts() {
                         />
                       </td>
                       <td className="border border-gray-300 px-4 py-2">{product.name}</td>
-                      <td className="border border-gray-300 px-4 py-2">Rs.{product.price}</td>
+                      <td className="border border-gray-300 px-4 py-2 tabular-nums">{formatPrice(product.price)}</td>
                       <td className="border border-gray-300 px-4 py-2 text-left">
                         {product.description}
                       </td>
@@ -413,6 +423,16 @@ export default function AdminProducts() {
           )}
         </div>
       </div>
+      <ConfirmDialog
+        open={Boolean(deleteTargetId)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTargetId(null);
+        }}
+        title="Delete product?"
+        description="Are you sure you want to delete this product? This action cannot be undone."
+        confirmLabel="Delete"
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

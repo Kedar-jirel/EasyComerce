@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { removeItemFromCart, updateItemInCart, fetchAllCarts } from '../store/cartSlice'
 import Shimmer from '../components/Shimmer'
 import CartItem from './item/cartItem'
+import { formatPrice } from '@/lib/format'
 
 export default function Cart() {
   const cart = useSelector((state: RootState) => state.cart);
@@ -109,7 +110,7 @@ export default function Cart() {
 />              ))}
             </div>
             <div className="mt-8"> 
-              <p className="text-xl font-semibold">Total: ${totalPrice.toFixed(2)}</p>
+              <p className="text-xl font-bold text-brand-navy tabular-nums">Total: {formatPrice(totalPrice)}</p>
               <Link href="/checkout">
                 <Button className="mt-4 w-56 h-11 bg-brand-vermilion hover:bg-brand-vermilion-dark text-white font-semibold rounded-lg">
                   Proceed to Checkout

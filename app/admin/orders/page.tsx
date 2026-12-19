@@ -19,7 +19,7 @@ export default function AdminOrders() {
     <div className="p-6">
         <div className="grid grid-cols-4 gap-4 mb-6">
         {[
-          { title: "Total Order", value: "$712,241", change: "4.7%", positive: true },
+          { title: "Total Order", value: "Rs. 712,241", change: "4.7%", positive: true },
           { title: "Total Products", value: "882", change: "1.2%", positive: true },
           { title: "Total Customers", value: "4,213", change: "3.2%", positive: true }
         ].map((card, index) => (

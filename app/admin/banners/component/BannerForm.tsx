@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Trash2, PencilIcon } from "lucide-react";
+import { toast } from "sonner";
 
 interface BannerFormProps{
   initialBanner: Banner
@@ -100,26 +101,28 @@ export default function BannerForm({initialBanner}:BannerFormProps) {
 
  const handleSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
-           if (!banner?.title?.trim() || !banner?.description?.trim() || !banner?.image?.trim()) {
-          alert("Please fill in all required fields: Title, Description, and Image.");
-           return;
-    }
-    setIsSubmitting(true);
+     if (!banner?.title?.trim() || !banner?.description?.trim() || !banner?.image?.trim()) {
+       toast.error("Please fill in all required fields: Title, Description, and Image.");
+       return;
+     }
+     setIsSubmitting(true);
      try {
-      // Dispatch the action to add the product to the Redux store
-      await dispatch(addBanner(banner)).unwrap();
-      setBanner({
-        id: "",
-        title: "",
-        description: "",
-        image: "",
-      });
-      dispatch(fetchBannersByCategory("All"));
-    } catch (error) {
-      alert("Failed to add banner: ");
-    } finally {
-      setIsSubmitting(false);
-    }    
+       // Dispatch the action to add the product to the Redux store
+       await dispatch(addBanner(banner)).unwrap();
+       toast.success(banner.id ? "Banner updated successfully" : "Banner added successfully");
+       setBanner({
+         id: "",
+         title: "",
+         description: "",
+         image: "",
+       });
+       setButtonTitle("Add New Banner");
+       dispatch(fetchBannersByCategory("All"));
+     } catch (error) {
+       toast.error("Failed to save banner.");
+     } finally {
+       setIsSubmitting(false);
+     }    
       
     };
   

@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Trash2, PencilIcon } from "lucide-react";
+import { toast } from "sonner";
 
 interface SliderProps{
   initialSlider: ImageSlider
@@ -93,7 +94,7 @@ export default function SliderForm({initialSlider}:SliderProps) {
     
       // Validation: Ensure all required fields are filled
       if (!slider?.category?.trim() ||  !slider?.imageUrl?.trim()) {
-        alert("Please fill in all required fields: Title, Description, and Image.");
+        toast.error("Please fill in all required fields: Category and Image.");
         return;
       }
       
@@ -101,15 +102,17 @@ export default function SliderForm({initialSlider}:SliderProps) {
       try {
        // Dispatch the action to add the product to the Redux store
        await dispatch(addSlider(slider)).unwrap();
+       toast.success(slider.id ? "Slider updated successfully" : "Slider added successfully");
        setSlider({
         id: "",
         category: "",
         imageUrl: "",
       });
+      setButtonTitle("Add New Slider");
       // Fetch Sliders by category (default: "All")
       dispatch(fetchImageSliders("All"));
      } catch (error) {
-       alert("Failed to add banner: ");
+       toast.error("Failed to save slider.");
      } finally {
        setIsSubmitting(false);
      }       

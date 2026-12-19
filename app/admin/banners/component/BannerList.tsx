@@ -5,6 +5,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
 import { Trash2, PencilIcon } from "lucide-react";
 import { Banner , deleteBanner,  fetchBannersByCategory} from "@/app/store/bannerSlice";
+import { toast } from "sonner";
+import ConfirmDialog from "@/app/components/ConfirmDialog";
 
 
 interface AdminProductsProps {
@@ -18,7 +20,8 @@ export default function AdminBannerList({onEdit}:AdminProductsProps) {
   const status = useSelector((state: RootState) => state.banner.status);
   const error = useSelector((state: RootState) => state.banner.error);
   const [currentPage, setCurrentPage] = useState(1);
-  const [bannerPerPage] = useState(5); 
+  const [bannerPerPage] = useState(5);
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
 
   
@@ -27,15 +30,20 @@ export default function AdminBannerList({onEdit}:AdminProductsProps) {
   };
 
   const handleDelete = (id: string) => {
-    
-    if (window.confirm("Are you sure you want to delete this product?")) {
-        dispatch(deleteBanner(id))
-          .unwrap()
-          .then(() => {
-            dispatch(fetchBannersByCategory("All"));
-          })
-          .catch((err: Error) => alert("Failed to delete product: " + err.message));
-      }
+    setDeleteTargetId(id);
+  };
+
+  const confirmDelete = () => {
+    if (!deleteTargetId) return;
+    const id = deleteTargetId;
+    setDeleteTargetId(null);
+    dispatch(deleteBanner(id))
+      .unwrap()
+      .then(() => {
+        toast.success("Banner deleted successfully");
+        dispatch(fetchBannersByCategory("All"));
+      })
+      .catch((err: Error) => toast.error("Failed to delete banner: " + err.message));
   };
 
   // Handle Edit
@@ -55,7 +63,7 @@ export default function AdminBannerList({onEdit}:AdminProductsProps) {
   }, []);
 
   if (status === "loading") {
-    return <div>Loading products....</div>;
+    return <div>Loading banners....</div>;
   }
 
   if (status === "failed") {
@@ -74,7 +82,7 @@ export default function AdminBannerList({onEdit}:AdminProductsProps) {
         <h2 className="text-2xl font-semibold mb-6">Banner List</h2>
         <div className="space-y-4">
           {banner.length === 0 ? (
-            <p>No products found matching your search criteria.</p>
+            <p>No banners found matching your search criteria.</p>
           ) : (
             <div className="container">
               <table className="table-auto w-full border-collapse border border-gray-300">
@@ -99,7 +107,7 @@ export default function AdminBannerList({onEdit}:AdminProductsProps) {
                         />
                       </td>
                       <td className="border border-gray-300 px-4 py-2">{product.title}</td>
-                      <td className="border border-gray-300 px-4 py-2">Rs.{product.description}</td>
+                      <td className="border border-gray-300 px-4 py-2">{product.description}</td>
                       <td className="border border-gray-300 px-4 py-2 text-left">
                         {product.category}
                       </td>
@@ -159,6 +167,16 @@ export default function AdminBannerList({onEdit}:AdminProductsProps) {
             </div>
           )}
         </div>
+        <ConfirmDialog
+          open={Boolean(deleteTargetId)}
+          onOpenChange={(open) => {
+            if (!open) setDeleteTargetId(null);
+          }}
+          title="Delete banner?"
+          description="Are you sure you want to delete this banner? This action cannot be undone."
+          confirmLabel="Delete"
+          onConfirm={confirmDelete}
+        />
       </div>
 
   );

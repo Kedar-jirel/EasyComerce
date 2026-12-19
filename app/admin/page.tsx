@@ -92,7 +92,7 @@ export default function AdminDashboard() {
             <div>
               <h3 className="text-brand-slate text-sm mb-2">Total Sales</h3>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-brand-navy tabular-nums">$278m</span>
+                <span className="text-2xl font-bold text-brand-navy tabular-nums">Rs. 278m</span>
                 <span className="text-emerald-600 text-sm tabular-nums">+50%</span>
               </div>
               <p className="text-slate-400 text-xs mt-1">Incomes</p>
@@ -108,7 +108,7 @@ export default function AdminDashboard() {
             <div>
               <h3 className="text-brand-slate text-sm mb-2">Daily Sales</h3>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-brand-navy tabular-nums">$421k</span>
+                <span className="text-2xl font-bold text-brand-navy tabular-nums">Rs. 421k</span>
                 <span className="text-brand-crimson text-sm tabular-nums">-33%</span>
               </div>
               <p className="text-slate-400 text-xs mt-1">Sales</p>

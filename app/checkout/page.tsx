@@ -20,6 +20,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import CheckoutWarningDialog from '../components/CheckoutWarningDialog'
 import { toast } from 'sonner'
 import { useAuth } from '../context/AuthContext'
+import { formatPrice } from '@/lib/format'
 
 const stripePromise = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
   ? loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)
@@ -52,8 +53,8 @@ export default function Checkout() {
   useEffect(() => {
     if (checkoutStatus === 'succeeded') {
       dispatch(clearCart())
-      toast.success('Checkout completed successfully!')
-      router.push('/cart')
+      toast.success('Order placed successfully!')
+      router.push('/order-confirmation')
       dispatch(resetCheckoutStatus())
     }
     if (checkoutStatus === 'failed') {
@@ -78,7 +79,7 @@ export default function Checkout() {
       !shippingInfo.country.trim() ||
       !shippingInfo.postalCode
     ) {
-      alert("Please fill out all requireds.");
+      toast.error("Please fill out all required shipping fields.");
       return;
     }
     setIsWarningOpen(true);
@@ -109,8 +110,7 @@ export default function Checkout() {
         throw new Error("Postal Code and Contact Number must be valid numbers.");
       }
   
-      // Dispatch the processCheckout action
-      await dispatch(
+      const result = await dispatch(
         processCheckout({
           cartId: cart?.id,
           shippingDetails: {
@@ -128,6 +128,32 @@ export default function Checkout() {
           },
         })).unwrap();
 
+      try {
+        sessionStorage.setItem(
+          'lastOrder',
+          JSON.stringify({
+            orderId: result?.id || `LC-${Date.now().toString().slice(-6)}`,
+            date: new Date().toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            }),
+            paymentMethod,
+            shippingDetails: { ...shippingInfo },
+            items: (cart?.items || []).map((item) => ({
+              name: item.product.name,
+              quantity: item.quantity,
+              price: item.product.price,
+            })),
+            subtotal,
+            shippingCharge,
+            total,
+          })
+        );
+      } catch {
+        // Ignore storage write errors
+      }
+
       // Reset shippingInfo state
       setShippingInfo({
         fullName: user?.username??'',
@@ -141,7 +167,7 @@ export default function Checkout() {
       // Fetch all carts after successful checkout
       dispatch(fetchAllCarts());
     } catch (error) {
-      alert(`Failed to complete checkout: ${error || error}`);
+      toast.error(`Failed to complete checkout: ${error instanceof Error ? error.message : String(error)}`);
     } finally {
       setIsSubmitting(false);
     }
@@ -251,24 +277,24 @@ export default function Checkout() {
             <CardContent>
               <div className="space-y-2">
                 {cart?.items.map((item) => (
-                  <div key={item.product.id} className="flex justify-between">
+                  <div key={item.product.id} className="flex justify-between text-sm">
                     <span>{item.product.name} x {item.quantity}</span>
-                    <span>${(item.product.price * item.quantity).toFixed(2)}</span>
+                    <span className="tabular-nums">{formatPrice(item.product.price * item.quantity)}</span>
                   </div>
                 ))}
               </div>
               <div className="mt-4 pt-4 border-t">
-                <div className="flex justify-between">
+                <div className="flex justify-between text-sm">
                   <span>Subtotal</span>
-                  <span>${subtotal?.toFixed(2)}</span>
+                  <span className="tabular-nums">{formatPrice(subtotal)}</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between text-sm">
                   <span>Shipping</span>
-                  <span>${shippingCharge.toFixed(2)}</span>
+                  <span className="tabular-nums">{formatPrice(shippingCharge)}</span>
                 </div>
                 <div className="flex justify-between font-bold mt-2">
                   <span>Total</span>
-                  <span>${total.toFixed(2)}</span>
+                  <span className="tabular-nums">{formatPrice(total)}</span>
                 </div>
               </div>
             </CardContent>

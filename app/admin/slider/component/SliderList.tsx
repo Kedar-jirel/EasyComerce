@@ -5,6 +5,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
 import { Trash2, PencilIcon } from "lucide-react";
 import { ImageSlider , fetchImageSliders, deleteSlider} from "@/app/store/imageSliderSlice";
+import { toast } from "sonner";
+import ConfirmDialog from "@/app/components/ConfirmDialog";
 
 
 interface AdminSliderProps {
@@ -18,7 +20,8 @@ export default function AdminSliderList({onEdit}:AdminSliderProps) {
   const status = useSelector((state: RootState) => state.imageSliders.status);
   const error = useSelector((state: RootState) => state.imageSliders.error);
   const [currentPage, setCurrentPage] = useState(1);
-  const [bannerPerPage] = useState(5); 
+  const [bannerPerPage] = useState(5);
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
 
   
@@ -27,15 +30,20 @@ export default function AdminSliderList({onEdit}:AdminSliderProps) {
   };
 
   const handleDelete = (id: string) => {
-    
-    if (window.confirm("Are you sure you want to delete this product?")) {
-        dispatch(deleteSlider(id))
-          .unwrap()
-          .then(() => {
-            dispatch(fetchImageSliders("All"));
-          })
-          .catch((err: Error) => alert("Failed to delete product: " + err.message));
-      }
+    setDeleteTargetId(id);
+  };
+
+  const confirmDelete = () => {
+    if (!deleteTargetId) return;
+    const id = deleteTargetId;
+    setDeleteTargetId(null);
+    dispatch(deleteSlider(id))
+      .unwrap()
+      .then(() => {
+        toast.success("Slider deleted successfully");
+        dispatch(fetchImageSliders("All"));
+      })
+      .catch((err: Error) => toast.error("Failed to delete slider: " + err.message));
   };
 
   // Handle Edit
@@ -56,7 +64,7 @@ export default function AdminSliderList({onEdit}:AdminSliderProps) {
 
 
   if (status === "loading") {
-    return <div>Loading products....</div>;
+    return <div>Loading sliders....</div>;
   }
 
   if (status === "failed") {
@@ -75,7 +83,7 @@ export default function AdminSliderList({onEdit}:AdminSliderProps) {
         <h2 className="text-2xl font-semibold mb-6">Slider List</h2>
         <div className="space-y-4">
           {banner.length === 0 ? (
-            <p>No products found matching your search criteria.</p>
+            <p>No sliders found matching your search criteria.</p>
           ) : (
             <div className="container">
               <table className="table-auto w-full border-collapse border border-gray-300">
@@ -153,6 +161,16 @@ export default function AdminSliderList({onEdit}:AdminSliderProps) {
             </div>
           )}
         </div>
+        <ConfirmDialog
+          open={Boolean(deleteTargetId)}
+          onOpenChange={(open) => {
+            if (!open) setDeleteTargetId(null);
+          }}
+          title="Delete slider?"
+          description="Are you sure you want to delete this slider? This action cannot be undone."
+          confirmLabel="Delete"
+          onConfirm={confirmDelete}
+        />
       </div>
 
   );

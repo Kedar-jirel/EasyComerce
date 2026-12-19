@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '../store/store'
 import { fetchSimilarProducts } from '../store/similarProductsSlice'
 import Shimmer from './Shimmer';
+import { formatPrice } from '@/lib/format';
 
 interface SimilarProductsProps {
   currentProductId: String;
@@ -75,14 +76,14 @@ export default function SimilarProducts({ currentProductId, category }: SimilarP
 
   return (
     <div className="w-full mb-8">
-      <h2 className="text-2xl font-bold mb-4">Similar Products</h2>
+      <h2 className="font-display text-2xl font-bold text-brand-navy mb-4">Similar Products</h2>
       <div className="relative">
         <button
           onClick={() => scroll('left')}
-          className="absolute left-0 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-75 hover:bg-opacity-100 rounded-full p-2 z-10 shadow-md"
+          className="absolute left-0 top-1/2 transform -translate-y-1/2 bg-white border border-slate-200 hover:bg-slate-50 text-brand-navy rounded-full p-2 z-10 shadow-sm"
           aria-label="Scroll left"
         >
-          <ChevronLeft size={24} />
+          <ChevronLeft size={20} />
         </button>
         <div
           ref={scrollContainerRef}
@@ -90,22 +91,25 @@ export default function SimilarProducts({ currentProductId, category }: SimilarP
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {products.map((product) => (
-            <Link key={product.id} href={`/product/${product.id}`} className="flex-none w-48 sm:w-56 md:w-64">
-              <div className="border p-4 hover:shadow-lg transition-shadow h-full flex flex-col rounded-[6px]">
-                <div className="relative aspect-square mb-2 flex-shrink-0">
-                  <Image 
-                    src={product.image} 
-                    alt={product.name} 
-                    layout="fill" 
-                    objectFit="cover" 
-                    className="rounded-[6px]"
+            <Link key={product.id} href={`/product/${product.id}`} className="flex-none w-48 sm:w-56 md:w-64 group">
+              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden hover:shadow-md hover:border-slate-300 transition-all h-full flex flex-col">
+                <div className="relative aspect-[4/3] bg-slate-100 overflow-hidden flex-shrink-0">
+                  <Image
+                    src={product.image}
+                    alt={product.name}
+                    fill
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                 </div>
-                <h3 className="text-sm font-semibold mb-1 line-clamp-2">{product.name}</h3>
-                <p className="text-gray-600 mb-1">${product.price.toFixed(2)}</p>
-                <div className="flex items-center mt-auto">
-                  <Star className="text-yellow-400 fill-current" size={16} />
-                  <span className="ml-1 text-sm text-gray-600">{product.rating}</span>
+                <div className="p-3.5 flex flex-col flex-1">
+                  <h3 className="font-display text-sm font-semibold text-brand-navy mb-2 line-clamp-2">{product.name}</h3>
+                  <div className="flex items-center justify-between mt-auto">
+                    <p className="text-sm font-bold text-brand-navy tabular-nums">{formatPrice(product.price)}</p>
+                    <div className="flex items-center gap-1 text-xs text-brand-slate tabular-nums">
+                      <Star className="text-brand-amber fill-brand-amber" size={14} />
+                      <span>{(product.rating ?? 0).toFixed(1)}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </Link>
